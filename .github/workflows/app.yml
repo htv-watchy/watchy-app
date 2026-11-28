@@ -251,7 +251,8 @@ jobs:
           flutter test
           args=(--release --build-name="$VERSION" --build-number="$BUILD_NUMBER" --dart-define=APP_VERSION="$VERSION")
           flutter build apk "${args[@]}"
-          flutter build appbundle "${args[@]}"
+          # The AAB is for a store: no in-app APK updater there (lib/updater.dart storeBuild).
+          flutter build appbundle "${args[@]}" --dart-define=STORE_BUILD=true
           mkdir -p ../dist ../dist-aab
           cp build/app/outputs/flutter-apk/app-release.apk "../dist/Watchy-$VERSION-android.apk"
           cp build/app/outputs/bundle/release/app-release.aab "../dist-aab/Watchy-$VERSION-android.aab"
