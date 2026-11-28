@@ -30,18 +30,25 @@ contents:
     dst: /usr/share/applications/me.watchy.watchy.desktop
   - src: packaging/me.watchy.watchy.metainfo.xml
     dst: /usr/share/metainfo/me.watchy.watchy.metainfo.xml
-  - src: macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_16.png
+  # Watchy logo for the hicolor theme (packaging/make_icons.py renders the PNGs from app-icon.svg).
+  - src: packaging/icons/16.png
     dst: /usr/share/icons/hicolor/16x16/apps/me.watchy.watchy.png
-  - src: macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_32.png
+  - src: packaging/icons/24.png
+    dst: /usr/share/icons/hicolor/24x24/apps/me.watchy.watchy.png
+  - src: packaging/icons/32.png
     dst: /usr/share/icons/hicolor/32x32/apps/me.watchy.watchy.png
-  - src: macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_64.png
+  - src: packaging/icons/48.png
+    dst: /usr/share/icons/hicolor/48x48/apps/me.watchy.watchy.png
+  - src: packaging/icons/64.png
     dst: /usr/share/icons/hicolor/64x64/apps/me.watchy.watchy.png
-  - src: macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_128.png
+  - src: packaging/icons/128.png
     dst: /usr/share/icons/hicolor/128x128/apps/me.watchy.watchy.png
-  - src: macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_256.png
+  - src: packaging/icons/256.png
     dst: /usr/share/icons/hicolor/256x256/apps/me.watchy.watchy.png
-  - src: macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_512.png
+  - src: packaging/icons/512.png
     dst: /usr/share/icons/hicolor/512x512/apps/me.watchy.watchy.png
+  - src: packaging/app-icon.svg
+    dst: /usr/share/icons/hicolor/scalable/apps/me.watchy.watchy.svg
   # The launcher tells the app which package tool updates it (see lib/updater.dart).
   - src: build/pkg/watchy-deb
     dst: /usr/bin/watchy
