@@ -94,14 +94,14 @@ class _FeedChip extends StatelessWidget {
       hoverForeground: context.c.onAccent,
       outline: false,
       radius: BorderRadius.circular(10),
-      child: Padding(
+      builder: (context, on) => Padding(
         padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           ProviderAvatar(c.provider, size: 32),
           const SizedBox(width: 10),
           Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             Text(c.provider, style: context.type.labelS),
-            if (showRole) Text(role == Role.home ? 'Home feed' : 'Away feed', style: context.type.caption),
+            if (showRole) Text(role == Role.home ? 'Home feed' : 'Away feed', style: context.type.caption.copyWith(color: on ? context.c.onAccent : context.c.dim)),
           ]),
         ]),
       ),

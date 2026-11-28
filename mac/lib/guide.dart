@@ -159,14 +159,14 @@ class _Row extends StatelessWidget {
                     hoverColor: context.c.accent,
                     hoverForeground: context.c.onAccent,
                     outline: false,
-                    child: MouseRegion(
+                    builder: (context, on) => MouseRegion(
                       onEnter: (_) => onFocus(channel, p),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(p?.title ?? channel.game, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.type.matchupS),
                           const SizedBox(height: 3),
-                          Text(p == null ? 'Live stream' : p.soon ? 'Starting soon' : '${fmtTime(p.s)} – ${fmtTime(p.e)}', maxLines: 1, style: context.type.caption),
+                          Text(p == null ? 'Live stream' : p.soon ? 'Starting soon' : '${fmtTime(p.s)} – ${fmtTime(p.e)}', maxLines: 1, style: context.type.caption.copyWith(color: on ? context.c.onAccent : context.c.dim)),
                         ]),
                       ),
                     ),

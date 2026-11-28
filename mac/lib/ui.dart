@@ -210,7 +210,9 @@ class MatchupArt extends StatelessWidget {
 
 /// Hover/focus feedback for clickable cards: lifts and outlines.
 class Pressable extends StatefulWidget {
-  final Widget child;
+  /// Use [child], or [builder] when the content needs the hover/focus state (e.g. a dim caption that turns `onAccent`).
+  final Widget? child;
+  final Widget Function(BuildContext context, bool on)? builder;
   final VoidCallback onTap;
   final BorderRadius radius;
   /// Default to the palette's surface, surfaceHi and focus colours.
@@ -221,7 +223,7 @@ class Pressable extends StatefulWidget {
   final bool outline;
   final bool autofocus;
   final ValueChanged<bool>? onFocus;
-  const Pressable({super.key, required this.child, required this.onTap, this.radius = const BorderRadius.all(Radius.circular(12)), this.color, this.hoverColor, this.hoverBorder, this.hoverForeground, this.outline = true, this.autofocus = false, this.onFocus});
+  const Pressable({super.key, this.child, this.builder, required this.onTap, this.radius = const BorderRadius.all(Radius.circular(12)), this.color, this.hoverColor, this.hoverBorder, this.hoverForeground, this.outline = true, this.autofocus = false, this.onFocus}) : assert(child != null || builder != null);
   @override
   State<Pressable> createState() => _PressableState();
 }
@@ -233,7 +235,7 @@ class _PressableState extends State<Pressable> {
     final on = _hover || _focus;
     final c = context.c, w = widget;
     final outline = on && w.outline;
-    var child = w.child;
+    var child = w.builder?.call(context, on) ?? w.child!;
     if (on && w.hoverForeground != null) {
       child = DefaultTextStyle.merge(style: TextStyle(color: w.hoverForeground), child: IconTheme.merge(data: IconThemeData(color: w.hoverForeground), child: child));
     }
