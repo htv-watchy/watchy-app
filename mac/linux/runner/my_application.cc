@@ -7,16 +7,16 @@
 
 #include "flutter/generated_plugin_registrant.h"
 
-// Ice palette (lib/ui.dart, WatchyColors.dark / .light): background and text.
+// Ice text colours (lib/ui.dart, WatchyColors.dark / .light). The title bar background comes
+// from Dart (WindowChrome in lib/desktop_menu.dart): the page background, or black in the player.
 static const char* kIceDarkBg = "#0A0F16";
 static const char* kIceDarkText = "#EEF4FA";
 static const char* kIceDarkDim = "#A3B1C2";
-static const char* kIceLightBg = "#F4F7FA";
 static const char* kIceLightText = "#0A0F16";
 static const char* kIceLightDim = "#3F4C5E";
 
-// Dart talks to the window on this channel (lib/linux_window.dart).
-static const char* kWindowChannel = "tech.fenna.watchy/window";
+// Shared with the macOS runner (MainFlutterWindow.swift): setTitleBar, toggleFullScreen.
+static const char* kWindowChannel = "watchy/window";
 
 struct _MyApplication {
   GtkApplication parent_instance;
@@ -29,10 +29,9 @@ struct _MyApplication {
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 
-// Paints the header bar in the Ice colours for [dark] and asks GTK for the matching
-// variant of the user's theme, so the window buttons stay readable.
-static void apply_ice(MyApplication* self, gboolean dark) {
-  const char* bg = dark ? kIceDarkBg : kIceLightBg;
+// Paints the header bar [bg] with Ice text for [dark], and asks GTK for the matching variant
+// of the user's theme, so the window buttons stay readable.
+static void apply_title_bar(MyApplication* self, const char* bg, gboolean dark) {
   const char* fg = dark ? kIceDarkText : kIceLightText;
   const char* dim = dark ? kIceDarkDim : kIceLightDim;
   g_autofree gchar* css = g_strdup_printf(
@@ -51,15 +50,36 @@ static void apply_ice(MyApplication* self, gboolean dark) {
                dark, nullptr);
 }
 
+static void toggle_fullscreen(MyApplication* self) {
+  if (self->window == nullptr) return;
+  if (self->fullscreen) {
+    gtk_window_unfullscreen(self->window);
+  } else {
+    gtk_window_fullscreen(self->window);
+  }
+}
+
 static void method_call_cb(FlMethodChannel* channel, FlMethodCall* call,
                            gpointer user_data) {
   MyApplication* self = MY_APPLICATION(user_data);
   g_autoptr(FlMethodResponse) response = nullptr;
   const gchar* method = fl_method_call_get_name(call);
   FlValue* args = fl_method_call_get_args(call);
-  if (g_strcmp0(method, "setDark") == 0 && args != nullptr &&
-      fl_value_get_type(args) == FL_VALUE_TYPE_BOOL) {
-    apply_ice(self, fl_value_get_bool(args));
+  if (g_strcmp0(method, "setTitleBar") == 0 && args != nullptr &&
+      fl_value_get_type(args) == FL_VALUE_TYPE_MAP) {
+    FlValue* color = fl_value_lookup_string(args, "color");
+    FlValue* dark = fl_value_lookup_string(args, "dark");
+    if (color != nullptr && fl_value_get_type(color) == FL_VALUE_TYPE_INT) {
+      const guint32 argb = static_cast<guint32>(fl_value_get_int(color));
+      g_autofree gchar* bg = g_strdup_printf("#%06X", argb & 0xFFFFFF);
+      apply_title_bar(self, bg,
+                      dark != nullptr &&
+                          fl_value_get_type(dark) == FL_VALUE_TYPE_BOOL &&
+                          fl_value_get_bool(dark));
+    }
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+  } else if (g_strcmp0(method, "toggleFullScreen") == 0) {
+    toggle_fullscreen(self);
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
   } else {
     response = FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
@@ -74,13 +94,7 @@ static void quit_cb(GSimpleAction*, GVariant*, gpointer user_data) {
 }
 
 static void fullscreen_cb(GSimpleAction*, GVariant*, gpointer user_data) {
-  MyApplication* self = MY_APPLICATION(user_data);
-  if (self->window == nullptr) return;
-  if (self->fullscreen) {
-    gtk_window_unfullscreen(self->window);
-  } else {
-    gtk_window_fullscreen(self->window);
-  }
+  toggle_fullscreen(MY_APPLICATION(user_data));
 }
 
 static gboolean window_state_cb(GtkWidget*, GdkEventWindowState* event,
@@ -129,7 +143,7 @@ static void my_application_activate(GApplication* application) {
   gtk_style_context_add_provider_for_screen(
       gtk_window_get_screen(window), GTK_STYLE_PROVIDER(self->css),
       GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-  apply_ice(self, TRUE);  // Dark until Dart reports the app's appearance.
+  apply_title_bar(self, kIceDarkBg, TRUE);  // Until Dart reports the page colour.
 
   // Use an Ice header bar (client-side decorations) on GNOME and on Wayland, where
   // most compositors draw no title bar of their own. On X11 outside GNOME keep the
