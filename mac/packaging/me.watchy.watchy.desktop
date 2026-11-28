@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Watchy
+GenericName=Live hockey player
+Comment=Watch live games
+Exec=watchy
+Icon=me.watchy.watchy
+Categories=AudioVideo;Video;Player;TV;
+Keywords=hockey;nhl;live;stream;tv;
+Terminal=false
+StartupNotify=true
+StartupWMClass=me.watchy.watchy
+SingleMainWindow=true

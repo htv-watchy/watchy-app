@@ -16,10 +16,17 @@ fetch appimagetool https://github.com/AppImage/appimagetool/releases/download/co
 export APPIMAGE_EXTRACT_AND_RUN=1 NO_STRIP=1
 
 APPDIR=build/AppDir
-rm -rf "$APPDIR" && mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/share/applications" "$APPDIR/usr/share/icons/hicolor/256x256/apps"
+ICONS=macos/Runner/Assets.xcassets/AppIcon.appiconset
+APP_ID=me.watchy.watchy
+rm -rf "$APPDIR" && mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/share/applications" "$APPDIR/usr/share/metainfo"
 cp -R "$BUNDLE"/. "$APPDIR/usr/bin/"
-cp packaging/watchy.desktop "$APPDIR/usr/share/applications/watchy.desktop"
-cp macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_256.png "$APPDIR/usr/share/icons/hicolor/256x256/apps/watchy.png"
+cp "packaging/$APP_ID.desktop" "$APPDIR/usr/share/applications/$APP_ID.desktop"
+cp "packaging/$APP_ID.metainfo.xml" "$APPDIR/usr/share/metainfo/$APP_ID.metainfo.xml"
+# Every hicolor size the docks, launchers and task switchers ask for (HiDPI uses the larger ones).
+for size in 16 32 64 128 256 512; do
+  mkdir -p "$APPDIR/usr/share/icons/hicolor/${size}x${size}/apps"
+  cp "$ICONS/app_icon_$size.png" "$APPDIR/usr/share/icons/hicolor/${size}x${size}/apps/$APP_ID.png"
+done
 
 # Copy shared-library dependencies of the app and its plugins (libmpv, ffmpeg, ...)
 # into usr/lib; core system libs (glibc, GL, X11/Wayland) stay on the host per the
@@ -27,8 +34,8 @@ cp macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_256.png "$APPDIR/usr
 "$TOOLS/linuxdeploy" --appdir "$APPDIR" \
   --executable "$APPDIR/usr/bin/watchy" \
   $(for so in "$APPDIR"/usr/bin/lib/*.so; do echo --deploy-deps-only "$so"; done) \
-  --desktop-file "$APPDIR/usr/share/applications/watchy.desktop" \
-  --icon-file "$APPDIR/usr/share/icons/hicolor/256x256/apps/watchy.png"
+  --desktop-file "$APPDIR/usr/share/applications/$APP_ID.desktop" \
+  --icon-file "$APPDIR/usr/share/icons/hicolor/256x256/apps/$APP_ID.png"
 
 # Flutter looks for data/ and lib/ next to the executable, so launch it from usr/bin.
 cat > "$APPDIR/AppRun" <<'RUN'

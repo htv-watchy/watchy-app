@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AppStream metadata: lets GNOME Software, KDE Discover and the like show Watchy. -->
+<component type="desktop-application">
+  <id>me.watchy.watchy</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary</project_license>
+  <name>Watchy</name>
+  <summary>Watch live games</summary>
+  <description>
+    <p>Pick a game and a broadcast, or browse the TV-style guide. Sign in with your Watchy account.</p>
+  </description>
+  <launchable type="desktop-id">me.watchy.watchy.desktop</launchable>
+  <url type="homepage">https://github.com/htv-watchy/watchy-app</url>
+  <developer id="me.watchy"><name>Watchy</name></developer>
+  <content_rating type="oars-1.1"/>
+  <categories><category>AudioVideo</category><category>Video</category></categories>
+</component>

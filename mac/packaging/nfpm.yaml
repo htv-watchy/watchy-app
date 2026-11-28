@@ -24,10 +24,24 @@ contents:
   - src: build/AppDir/usr/lib/
     dst: /opt/watchy/deps
     type: tree
-  - src: packaging/watchy.desktop
-    dst: /usr/share/applications/watchy.desktop
+  # Named after the GTK application id (linux/CMakeLists.txt), which is the Wayland app_id and
+  # X11 WM_CLASS, so docks match the running window to this entry and its icon.
+  - src: packaging/me.watchy.watchy.desktop
+    dst: /usr/share/applications/me.watchy.watchy.desktop
+  - src: packaging/me.watchy.watchy.metainfo.xml
+    dst: /usr/share/metainfo/me.watchy.watchy.metainfo.xml
+  - src: macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_16.png
+    dst: /usr/share/icons/hicolor/16x16/apps/me.watchy.watchy.png
+  - src: macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_32.png
+    dst: /usr/share/icons/hicolor/32x32/apps/me.watchy.watchy.png
+  - src: macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_64.png
+    dst: /usr/share/icons/hicolor/64x64/apps/me.watchy.watchy.png
+  - src: macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_128.png
+    dst: /usr/share/icons/hicolor/128x128/apps/me.watchy.watchy.png
   - src: macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_256.png
-    dst: /usr/share/icons/hicolor/256x256/apps/watchy.png
+    dst: /usr/share/icons/hicolor/256x256/apps/me.watchy.watchy.png
+  - src: macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_512.png
+    dst: /usr/share/icons/hicolor/512x512/apps/me.watchy.watchy.png
   # The launcher tells the app which package tool updates it (see lib/updater.dart).
   - src: build/pkg/watchy-deb
     dst: /usr/bin/watchy
