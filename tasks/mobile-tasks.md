@@ -69,7 +69,7 @@ Accept: Split sign-in per `21:436` / `23:2070` and the waiting screen `37:140`. 
 Note: the passkeys plugin needs macOS 13.5 (Mac minimum raised from 12.0) and iOS 16 (iOS 15 falls back to the browser). Manage account (Settings, phone and desktop) opens key.zuxi.me/account. Deps added with Marcus's approval: passkeys, flutter_secure_storage, flutter_web_auth_2 (web view stubbed on Linux/Windows), crypto, url_launcher.
 
 ## A9 · Approve TV sign-in from the phone
-Status: backlog   Depends: A8; Apple Team ID and Android release certificate   Session: —
+Status: review   Depends: A8; Apple Team ID and Android release certificate   Session: cloud-1   Linear: POO-47
 Accept: `https://key.zuxi.me/link` opens the app (Associated Domains, verified app link); approve screen per `38:1610`.
 
 ## A10 · Signed phone releases
