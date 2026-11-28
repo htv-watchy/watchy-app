@@ -39,8 +39,8 @@ Status: todo   Depends: A4   Session: —
 Accept: landscape player per `21:500`: tap toggles controls, back, pause, ±10 s, live edge, broadcast chips; no hover-only controls on touch. Cast and PiP buttons only if Marcus approves the extra dependencies.
 
 ## A8 · Sign-in v2 on every platform (POO-23)
-Status: backlog   Depends: A3; Marcus approves the new dependencies   Session: —
-Accept: Split sign-in per `21:436` / `23:2070` and the waiting screen `37:140`: passkey button runs the PKCE browser handoff, password fallback signs in with `device`; device token in the OS secure store, no saved password; `refresh` on launch and on stream 401/403/404; sign out calls `/api/signout`.
+Status: backlog   Depends: A3; watchy PR 9 deployed; Apple Team ID and Android release cert; Marcus approves the new dependencies   Session: —
+Accept: Split sign-in per `21:436` / `23:2070` and the waiting screen `37:140`. On iOS and Android the passkey button uses native passkeys (Face ID / fingerprint) through `/api/passkey/native/*` (contract section "Native passkeys in the phone app", watchy PR 9), with the PKCE browser handoff as the fallback and on desktop; adding a passkey from the app uses `/api/passkey/native/register/*`. iOS needs the `webcredentials:key.zuxi.me` Associated Domains entitlement; Android needs its package and release cert in assetlinks. Password fallback signs in with `device`; device token in the OS secure store, no saved password; `refresh` on launch and on stream 401/403/404; sign out calls `/api/signout`.
 
 ## A9 · Approve TV sign-in from the phone
 Status: backlog   Depends: A8; Apple Team ID and Android release certificate   Session: —
