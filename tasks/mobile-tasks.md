@@ -43,8 +43,12 @@ Accept: hero carousel, Live now and Up next rails, a team rail, game sheet with 
 Open question for Marcus: where the team rail's team comes from (a favourite team setting, or the most-watched team).
 
 ## A6 · Phone and tablet Guide
-Status: todo   Depends: A4   Session: —
+Status: done   Depends: A4   Session: cloud-3   Linear: POO-45
 Accept: guide per `20:334` and `22:692`: sticky channel column, sideways time scroll, now-line, tap to watch.
+Note: the grid starts half an hour before now and runs to the last programme (3 to 12 hours); phone draws 86 px per half hour, tablet fits two hours in the width. Phone rows name the provider over the matchup, tablet rows the matchup over the provider. Tap plays; long-press shows the programme in the detail header. Desktop guide unchanged.
+| ID | Agent | Files | Status |
+| A6.1 | main agent | `mac/lib/guide.dart` | done |
+| A6.2 | main agent | `mac/test/guide_touch_test.dart` | done |
 
 ## A7 · Phone player
 Status: done   Depends: A4   Session: cloud-2   Linear: POO-46
