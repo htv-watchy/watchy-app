@@ -21,7 +21,7 @@ Accept: Barlow Condensed SemiBold and PT Sans Regular/Bold bundled (OFL texts in
 Note: phosphor_flutter 2.1.0 (latest) doesn't compile on Flutter 3.50 (`IconData` is now a final class), so the Phosphor Regular font is bundled and mapped in `mac/lib/icons.dart` instead; no new dependency.
 
 ## A3 · Ice colours and light/dark/system theme
-Status: review   Depends: A2   Session: cloud-1
+Status: done   Depends: A2   Session: cloud-1
 Accept: palette from `../watchy/tokens/watchy.tokens.json` (Ice Dark and Light); theme follows Settings → Appearance (System, Light, Dark), persisted; brand strips stay dark in both.
 Note: "brand strips" = matchup/hero artwork tiles; with the token rule "video UI is always Dark" (tokens.md §5) the player and anything drawn over video or artwork pin the Dark palette.
 | ID | Agent | Files | Status |
@@ -30,8 +30,12 @@ Note: "brand strips" = matchup/hero artwork tiles; with the token rule "video UI
 | A3.3 | main agent | `mac/test/theme_test.dart`, `mac/test/goldens/*` | done |
 
 ## A4 · Phone and tablet shell, Settings
-Status: todo   Depends: A3   Session: —
+Status: done   Depends: A3   Session: cloud-1   Linear: POO-43
 Accept: width-based layout (phone < 600, tablet 600–1100, desktop above); bottom nav Home / Guide / Settings on phone and tablet; Settings screen per `20:466` and `33:2491` (Appearance, Playback, Account); desktop header unchanged.
+Note: "Manage account" (in the Figma account row) waits for A8: opening the browser needs `url_launcher` or the A8 web-auth package. The account line reads "Signed in with a password" until A8 adds passkeys.
+| ID | Agent | Files | Status |
+| A4.1 | main agent | `mac/lib/nav.dart`, `mac/lib/main.dart`, `mac/lib/settings.dart` | done |
+| A4.2 | main agent | `mac/test/shell_test.dart` | done |
 
 ## A5 · Phone and tablet Home and game sheet
 Status: todo   Depends: A4   Session: —
@@ -43,7 +47,7 @@ Status: todo   Depends: A4   Session: —
 Accept: guide per `20:334` and `22:692`: sticky channel column, sideways time scroll, now-line, tap to watch.
 
 ## A7 · Phone player
-Status: review   Depends: A4   Session: cloud-2   Linear: POO-46
+Status: done   Depends: A4   Session: cloud-2   Linear: POO-46
 Accept: landscape player per `21:500`: tap toggles controls, back, pause, ±10 s, live edge, broadcast chips; no hover-only controls on touch. Cast and PiP buttons only if Marcus approves the extra dependencies.
 Note: the player is a pushed route, so it doesn't need the A4 shell. Touch layout on iOS/Android (phones lock landscape, tablets don't); desktop player unchanged. The top-right options button opens the Stream format sheet. Cast and PiP left out (no approved dependency); screen wake lock is a follow-up (needs a dependency).
 | ID | Agent | Files | Status |
