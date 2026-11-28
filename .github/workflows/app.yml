@@ -102,24 +102,84 @@ jobs:
         run: |
           Remove-Item -Force mac/assets/public
           Copy-Item -Recurse public mac/assets/public
+      - name: Test
+        working-directory: mac
+        run: flutter test
       - name: Build
         working-directory: mac
         run: |
           flutter build windows --release --build-name="$env:VERSION" --dart-define=APP_VERSION="$env:VERSION"
           New-Item -ItemType Directory -Force dist | Out-Null
           Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath "dist/Watchy-$env:VERSION-windows-x64-portable.zip"
+      - name: Launch check
+        timeout-minutes: 5
+        # The release build must start and stay up (Flutter engine, media_kit's libmpv, the window channel),
+        # and a second launch must hand over to the first window and quit. The screenshot is a workflow artifact.
+        working-directory: mac
+        run: |
+          $exe = (Resolve-Path build/windows/x64/runner/Release/Watchy.exe).Path
+          $p = Start-Process $exe -PassThru
+          Start-Sleep -Seconds 20
+          if ($p.HasExited) { throw "Watchy quit on launch (exit code $($p.ExitCode))" }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          New-Item -ItemType Directory -Force ../shots | Out-Null
+          $bmp.Save("$PWD/../shots/windows-launch.png")
+          $second = Start-Process $exe -PassThru
+          if (-not $second.WaitForExit(15000)) { Stop-Process -Id $second.Id -Force; throw "A second launch did not hand over to the running Watchy" }
+          if ($p.HasExited) { throw "The running Watchy quit when launched again" }
+          Stop-Process -Id $p.Id -Force
       - name: Installer
         working-directory: mac
         run: |
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; }
           & $iscc "/DAppVersion=$env:VERSION" packaging/installer.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed ($LASTEXITCODE)" }
           New-Item -ItemType Directory -Force ../dist | Out-Null
           Copy-Item dist/* ../dist/
+      - name: Install, update and uninstall check
+        timeout-minutes: 15
+        # Installs per user, then runs the installer again the way lib/updater.dart does (while Watchy runs),
+        # and checks that it replaced the install in place before uninstalling.
+        working-directory: mac
+        run: |
+          $setup = (Resolve-Path "dist/Watchy-$env:VERSION-windows-x64-setup.exe").Path
+          $dir = "$env:LOCALAPPDATA\Programs\Watchy"
+          $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6A0C1C1E-5E7B-4C4B-9D7E-57A7C11E2B10}_is1"
+          # WaitForExit, not Start-Process -Wait: -Wait also waits for the Watchy that the installer starts.
+          $i = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER' -PassThru
+          if (-not $i.WaitForExit(300000)) { throw "Install did not finish in 5 minutes" }
+          if ($i.ExitCode -ne 0) { throw "Install failed (exit code $($i.ExitCode))" }
+          if (-not (Test-Path "$dir\Watchy.exe") -or -not (Test-Path "$dir\unins000.exe")) { throw "Watchy.exe or its uninstaller is missing from $dir" }
+          if (-not (Test-Path $key)) { throw "No per-user uninstall entry" }
+          Start-Sleep -Seconds 10
+          if (-not (Get-Process Watchy -ErrorAction SilentlyContinue)) { throw "The installer did not start Watchy" }
+          $u = Start-Process $setup -ArgumentList '/SILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CLOSEAPPLICATIONS', '/CURRENTUSER', "/DIR=$dir" -PassThru
+          if (-not $u.WaitForExit(300000)) { throw "Update did not finish in 5 minutes" }
+          if ($u.ExitCode -ne 0) { throw "Update over a running Watchy failed (exit code $($u.ExitCode))" }
+          if ((Get-ItemProperty $key).InstallLocation.TrimEnd('\') -ne $dir) { throw "The update moved the install: $((Get-ItemProperty $key).InstallLocation)" }
+          Start-Sleep -Seconds 10
+          if (-not (Get-Process Watchy -ErrorAction SilentlyContinue)) { throw "Watchy did not start again after the update" }
+          Get-Process Watchy | Stop-Process -Force
+          # The uninstaller hands over to a copy of itself in %TEMP%, so wait for the files to go instead.
+          Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'
+          for ($n = 0; $n -lt 60 -and (Test-Path "$dir\Watchy.exe"); $n++) { Start-Sleep -Seconds 1 }
+          if (Test-Path "$dir\Watchy.exe") { throw "Uninstall left Watchy.exe behind" }
+          if (Test-Path $key) { throw "Uninstall left its uninstall entry behind" }
+          "Installed, updated in place and uninstalled $setup" | Out-File -Append $env:GITHUB_STEP_SUMMARY
       - uses: actions/upload-artifact@v4
         with:
           name: windows
           path: dist/*
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-screenshots
+          path: shots/*
+          if-no-files-found: ignore
 
   linux:
     name: Linux (deb, rpm, pacman, AppImage)

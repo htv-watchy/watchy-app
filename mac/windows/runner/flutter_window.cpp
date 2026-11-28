@@ -1,8 +1,41 @@
 #include "flutter_window.h"
 
+#include <flutter/standard_method_codec.h>
+
 #include <optional>
 
 #include "flutter/generated_plugin_registrant.h"
+
+namespace {
+
+// 0xAARRGGBB from Dart (Color.toARGB32) to a COLORREF (0x00BBGGRR).
+std::optional<COLORREF> ColorArg(const flutter::EncodableMap& args,
+                                 const char* key) {
+  auto it = args.find(flutter::EncodableValue(key));
+  if (it == args.end()) {
+    return std::nullopt;
+  }
+  int64_t argb;
+  if (auto v32 = std::get_if<int32_t>(&it->second)) {
+    argb = static_cast<uint32_t>(*v32);
+  } else if (auto v64 = std::get_if<int64_t>(&it->second)) {
+    argb = *v64;
+  } else {
+    return std::nullopt;
+  }
+  return RGB((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF);
+}
+
+bool BoolArg(const flutter::EncodableMap& args, const char* key) {
+  auto it = args.find(flutter::EncodableValue(key));
+  if (it == args.end()) {
+    return false;
+  }
+  auto v = std::get_if<bool>(&it->second);
+  return v && *v;
+}
+
+}  // namespace
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
@@ -25,6 +58,14 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
+
+  channel_ = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+      flutter_controller_->engine()->messenger(), "watchy/window",
+      &flutter::StandardMethodCodec::GetInstance());
+  channel_->SetMethodCallHandler([this](const auto& call, auto result) {
+    HandleWindowCall(call, std::move(result));
+  });
+
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
@@ -39,7 +80,35 @@ bool FlutterWindow::OnCreate() {
   return true;
 }
 
+void FlutterWindow::HandleWindowCall(
+    const flutter::MethodCall<flutter::EncodableValue>& call,
+    std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
+  const auto* args = std::get_if<flutter::EncodableMap>(call.arguments());
+  const std::string& method = call.method_name();
+  // The same calls as the macOS runner (lib/desktop_menu.dart WindowChrome).
+  if (method == "setTitleBar" && args) {
+    auto color = ColorArg(*args, "color");
+    if (!color) {
+      result->Error("bad_args", "color is an ARGB int");
+      return;
+    }
+    bool dark = BoolArg(*args, "dark");
+    // Ice text on the bar; the border stays the system's.
+    SetChrome(dark, *color, dark ? RGB(0xEE, 0xF4, 0xFA) : RGB(0x0A, 0x0F, 0x16),
+              kDefaultBorder);
+    result->Success();
+  } else if (method == "toggleFullScreen") {
+    SetFullscreen(!IsFullscreen());
+    result->Success(flutter::EncodableValue(IsFullscreen()));
+  } else if (method == "isFullScreen") {
+    result->Success(flutter::EncodableValue(IsFullscreen()));
+  } else {
+    result->NotImplemented();
+  }
+}
+
 void FlutterWindow::OnDestroy() {
+  channel_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }
