@@ -63,7 +63,9 @@ class _ApproveScreenState extends State<ApproveScreen> {
 
   Future<void> _browser() async {
     final url = Uri.parse('$authOrigin/link').replace(queryParameters: {'code': widget.code});
-    final open = widget.openBrowser ?? (u) => launchUrl(u, mode: LaunchMode.externalApplication);
+    // In-app browser view (Safari view, Custom Tab): an external browser would hand the verified
+    // /link URL straight back to this app.
+    final open = widget.openBrowser ?? (u) => launchUrl(u, mode: LaunchMode.inAppBrowserView);
     try { await open(url); } catch (_) {}
     if (mounted) Navigator.of(context).pop();
   }

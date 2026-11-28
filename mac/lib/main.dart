@@ -47,6 +47,7 @@ class _WatchyAppState extends State<WatchyApp> {
   final _nav = GlobalKey<NavigatorState>();
   StreamSubscription<Uri>? _linkSub;
   String? _pendingCode; // a TV code that arrived before this phone was signed in
+  (Uri, DateTime)? _opened; // the last /link URL handed to the browser
 
   @override
   void initState() {
@@ -70,8 +71,13 @@ class _WatchyAppState extends State<WatchyApp> {
     final code = linkCode(uri);
     if (code == null) {
       // A claimed /link URL without a usable code: the web page can take the code by hand.
-      if (isLinkUrl(uri)) {
-        final open = widget.openBrowser ?? (u) => launchUrl(u, mode: LaunchMode.externalApplication);
+      // Skips the same URL coming straight back, so a browser that hands it to the app can't loop.
+      final now = DateTime.now();
+      if (isLinkUrl(uri) && !(uri == _opened?.$1 && now.difference(_opened!.$2) < const Duration(seconds: 10))) {
+        _opened = (uri, now);
+        // In-app browser view (Safari view, Custom Tab): an external browser would hand the verified
+        // /link URL straight back to this app.
+        final open = widget.openBrowser ?? (u) => launchUrl(u, mode: LaunchMode.inAppBrowserView);
         open(uri).catchError((Object _) {});
       }
       return;

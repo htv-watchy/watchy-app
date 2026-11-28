@@ -266,6 +266,7 @@ void main() {
     addTearDown(links.close);
     await t.pumpWidget(WatchyApp(api, links: links.stream, openBrowser: (u) async => opened.add(u)));
     links.add(Uri.parse('https://key.zuxi.me/link'));
+    links.add(Uri.parse('https://key.zuxi.me/link')); // came straight back: not reopened
     links.add(Uri.parse('https://key.zuxi.me/link?code=nope'));
     links.add(Uri.parse('https://key.zuxi.me/authorize?x=1')); // not claimed: ignored
     await t.pump();
