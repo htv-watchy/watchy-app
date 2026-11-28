@@ -112,6 +112,7 @@ jobs:
           New-Item -ItemType Directory -Force dist | Out-Null
           Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath "dist/Watchy-$env:VERSION-windows-x64-portable.zip"
       - name: Launch check
+        timeout-minutes: 5
         # The release build must start and stay up (Flutter engine, media_kit's libmpv, the window channel),
         # and a second launch must hand over to the first window and quit. The screenshot is a workflow artifact.
         working-directory: mac
@@ -140,6 +141,7 @@ jobs:
           New-Item -ItemType Directory -Force ../dist | Out-Null
           Copy-Item dist/* ../dist/
       - name: Install, update and uninstall check
+        timeout-minutes: 15
         # Installs per user, then runs the installer again the way lib/updater.dart does (while Watchy runs),
         # and checks that it replaced the install in place before uninstalling.
         working-directory: mac
@@ -147,20 +149,24 @@ jobs:
           $setup = (Resolve-Path "dist/Watchy-$env:VERSION-windows-x64-setup.exe").Path
           $dir = "$env:LOCALAPPDATA\Programs\Watchy"
           $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6A0C1C1E-5E7B-4C4B-9D7E-57A7C11E2B10}_is1"
-          $i = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER' -PassThru -Wait
+          # WaitForExit, not Start-Process -Wait: -Wait also waits for the Watchy that the installer starts.
+          $i = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER' -PassThru
+          if (-not $i.WaitForExit(300000)) { throw "Install did not finish in 5 minutes" }
           if ($i.ExitCode -ne 0) { throw "Install failed (exit code $($i.ExitCode))" }
           if (-not (Test-Path "$dir\Watchy.exe") -or -not (Test-Path "$dir\unins000.exe")) { throw "Watchy.exe or its uninstaller is missing from $dir" }
           if (-not (Test-Path $key)) { throw "No per-user uninstall entry" }
           Start-Sleep -Seconds 10
           if (-not (Get-Process Watchy -ErrorAction SilentlyContinue)) { throw "The installer did not start Watchy" }
-          $u = Start-Process $setup -ArgumentList '/SILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CLOSEAPPLICATIONS', '/CURRENTUSER', "/DIR=$dir" -PassThru -Wait
+          $u = Start-Process $setup -ArgumentList '/SILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CLOSEAPPLICATIONS', '/CURRENTUSER', "/DIR=$dir" -PassThru
+          if (-not $u.WaitForExit(300000)) { throw "Update did not finish in 5 minutes" }
           if ($u.ExitCode -ne 0) { throw "Update over a running Watchy failed (exit code $($u.ExitCode))" }
           if ((Get-ItemProperty $key).InstallLocation.TrimEnd('\') -ne $dir) { throw "The update moved the install: $((Get-ItemProperty $key).InstallLocation)" }
           Start-Sleep -Seconds 10
           if (-not (Get-Process Watchy -ErrorAction SilentlyContinue)) { throw "Watchy did not start again after the update" }
           Get-Process Watchy | Stop-Process -Force
-          Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
-          for ($n = 0; $n -lt 30 -and (Test-Path "$dir\Watchy.exe"); $n++) { Start-Sleep -Seconds 1 }
+          # The uninstaller hands over to a copy of itself in %TEMP%, so wait for the files to go instead.
+          Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'
+          for ($n = 0; $n -lt 60 -and (Test-Path "$dir\Watchy.exe"); $n++) { Start-Sleep -Seconds 1 }
           if (Test-Path "$dir\Watchy.exe") { throw "Uninstall left Watchy.exe behind" }
           if (Test-Path $key) { throw "Uninstall left its uninstall entry behind" }
           "Installed, updated in place and uninstalled $setup" | Out-File -Append $env:GITHUB_STEP_SUMMARY

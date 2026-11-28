@@ -24,13 +24,11 @@ namespace {
 #define DWMWA_TEXT_COLOR 36
 #endif
 
-// Ice palette (lib/ui.dart WatchyColors): bg, text, stroke.
+// Ice palette (lib/ui.dart WatchyColors): bg and text.
 constexpr COLORREF kDarkCaption = RGB(0x0A, 0x0F, 0x16);
 constexpr COLORREF kDarkText = RGB(0xEE, 0xF4, 0xFA);
-constexpr COLORREF kDarkBorder = RGB(0x2B, 0x37, 0x48);
 constexpr COLORREF kLightCaption = RGB(0xF4, 0xF7, 0xFA);
 constexpr COLORREF kLightText = RGB(0x0A, 0x0F, 0x16);
-constexpr COLORREF kLightBorder = RGB(0xD3, 0xDB, 0xE5);
 
 // A value of 0 means apps should use dark mode.
 constexpr const wchar_t kThemeKey[] =
@@ -191,7 +189,7 @@ void Win32Window::ApplySystemChrome() {
   dark_ = SystemPrefersDark();
   caption_ = dark_ ? kDarkCaption : kLightCaption;
   text_ = dark_ ? kDarkText : kLightText;
-  border_ = dark_ ? kDarkBorder : kLightBorder;
+  border_ = kDefaultBorder;
   ApplyChrome();
 }
 
@@ -212,7 +210,7 @@ void Win32Window::ApplyChrome() {
   if (background_) {
     DeleteObject(background_);
   }
-  background_ = CreateSolidBrush(caption_);
+  background_ = CreateSolidBrush(caption_);  // behind the first frame and on resize
   InvalidateRect(window_handle_, nullptr, TRUE);
 }
 

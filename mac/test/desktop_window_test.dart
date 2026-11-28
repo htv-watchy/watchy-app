@@ -10,47 +10,15 @@ import 'package:watchy_mac/desktop_window.dart';
 import 'package:watchy_mac/guide.dart';
 import 'package:watchy_mac/home.dart';
 import 'package:watchy_mac/main.dart';
-import 'package:watchy_mac/shortcuts.dart';
+import 'package:watchy_mac/settings.dart';
 import 'package:watchy_mac/ui.dart';
 
 void main() {
-  test('the title bar takes the Ice background, text and stroke colours', () {
-    expect(windowChrome(WatchyColors.dark, Brightness.dark), {'dark': true, 'caption': 0xFF0A0F16, 'text': 0xFFEEF4FA, 'border': 0xFF2B3748});
-    expect(windowChrome(WatchyColors.light, Brightness.light), {'dark': false, 'caption': 0xFFF4F7FA, 'text': 0xFF0A0F16, 'border': 0xFFD3DBE5});
-  });
-
-  test('shortcuts use Ctrl on Windows and Linux, Cmd on macOS', () {
-    for (final p in [TargetPlatform.windows, TargetPlatform.linux]) {
-      final k = commandKey(LogicalKeyboardKey.keyR, platform: p);
-      expect((k.control, k.meta), (true, false), reason: '$p');
-    }
-    final mac = commandKey(LogicalKeyboardKey.keyR, platform: TargetPlatform.macOS);
-    expect((mac.control, mac.meta), (false, true));
-  });
-
-  testWidgets('the window follows the app theme and sends each change once', (t) async {
-    final sent = <Map<String, Object>>[];
-    Widget app(ThemeMode mode) => MaterialApp(
-          theme: watchyTheme(Brightness.light),
-          darkTheme: watchyTheme(Brightness.dark),
-          themeMode: mode,
-          builder: (context, child) => DesktopWindow(setChrome: (m) async => sent.add(m), onFullscreen: () {}, child: child!),
-          home: const SizedBox(),
-        );
-    await t.pumpWidget(app(ThemeMode.dark));
-    await t.pumpWidget(app(ThemeMode.dark));
-    await t.pumpWidget(app(ThemeMode.light));
-    await t.pumpAndSettle();
-    expect(sent.first['dark'], isTrue);
-    expect(sent.last, windowChrome(WatchyColors.light, Brightness.light));
-    expect(sent.where((m) => m['dark'] == true).length, 1); // no resend for an unchanged theme
-  });
-
   testWidgets('F11 and Alt+Enter toggle full screen', (t) async {
     var toggles = 0;
     await t.pumpWidget(MaterialApp(
       theme: watchyTheme(),
-      builder: (context, child) => DesktopWindow(setChrome: (_) async {}, onFullscreen: () => toggles++, child: child!),
+      builder: (context, child) => DesktopWindow(onFullscreen: () => toggles++, child: child!),
       home: const Focus(autofocus: true, child: SizedBox()),
     ));
     await t.pump();
@@ -68,8 +36,8 @@ void main() {
       prefs = await SharedPreferences.getInstance();
     });
 
-    Future<void> pumpShell(WidgetTester t) async {
-      t.view.physicalSize = const Size(1280, 800);
+    Future<void> pumpShell(WidgetTester t, [Size size = const Size(1280, 800)]) async {
+      t.view.physicalSize = size;
       t.view.devicePixelRatio = 1;
       addTearDown(t.view.reset);
       final api = await Api.load(prefs, secrets: MemorySecrets({'device_token': 'wdt_test'}), auth: AuthClient(MockClient((_) async => http.Response('', 503))));
@@ -96,6 +64,13 @@ void main() {
       expect(find.byType(GuideView), findsOneWidget);
       await ctrl(t, LogicalKeyboardKey.digit1);
       expect(find.byType(HomeView), findsOneWidget);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+    testWidgets('a narrow desktop window (tablet layout) keeps Ctrl+comma, as the Settings tab', (t) async {
+      await pumpShell(t, const Size(900, 700));
+      await ctrl(t, LogicalKeyboardKey.comma);
+      expect(find.byType(SettingsView), findsOneWidget);
+      expect(find.byType(Dialog), findsNothing);
     }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
     testWidgets('Ctrl+comma opens Settings', (t) async {

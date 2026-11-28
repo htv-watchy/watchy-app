@@ -11,7 +11,7 @@
 #include "win32_window.h"
 
 // A window that does nothing but host a Flutter view, plus the
-// `tech.fenna.watchy/window` channel (lib/desktop_window.dart).
+// `watchy/window` channel (lib/desktop_menu.dart WindowChrome).
 class FlutterWindow : public Win32Window {
  public:
   explicit FlutterWindow(const flutter::DartProject& project);

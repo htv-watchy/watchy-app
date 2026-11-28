@@ -60,7 +60,7 @@ bool FlutterWindow::OnCreate() {
   RegisterPlugins(flutter_controller_->engine());
 
   channel_ = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
-      flutter_controller_->engine()->messenger(), "tech.fenna.watchy/window",
+      flutter_controller_->engine()->messenger(), "watchy/window",
       &flutter::StandardMethodCodec::GetInstance());
   channel_->SetMethodCallHandler([this](const auto& call, auto result) {
     HandleWindowCall(call, std::move(result));
@@ -85,23 +85,22 @@ void FlutterWindow::HandleWindowCall(
     std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
   const auto* args = std::get_if<flutter::EncodableMap>(call.arguments());
   const std::string& method = call.method_name();
-  if (method == "setChrome" && args) {
-    auto caption = ColorArg(*args, "caption");
-    auto text = ColorArg(*args, "text");
-    auto border = ColorArg(*args, "border");
-    if (!caption || !text || !border) {
-      result->Error("bad_args", "caption, text and border are ARGB ints");
+  // The same calls as the macOS runner (lib/desktop_menu.dart WindowChrome).
+  if (method == "setTitleBar" && args) {
+    auto color = ColorArg(*args, "color");
+    if (!color) {
+      result->Error("bad_args", "color is an ARGB int");
       return;
     }
-    SetChrome(BoolArg(*args, "dark"), *caption, *text, *border);
+    bool dark = BoolArg(*args, "dark");
+    // Ice text on the bar; the border stays the system's.
+    SetChrome(dark, *color, dark ? RGB(0xEE, 0xF4, 0xFA) : RGB(0x0A, 0x0F, 0x16),
+              kDefaultBorder);
     result->Success();
-  } else if (method == "toggleFullscreen") {
+  } else if (method == "toggleFullScreen") {
     SetFullscreen(!IsFullscreen());
     result->Success(flutter::EncodableValue(IsFullscreen()));
-  } else if (method == "setFullscreen" && args) {
-    SetFullscreen(BoolArg(*args, "on"));
-    result->Success(flutter::EncodableValue(IsFullscreen()));
-  } else if (method == "isFullscreen") {
+  } else if (method == "isFullScreen") {
     result->Success(flutter::EncodableValue(IsFullscreen()));
   } else {
     result->NotImplemented();

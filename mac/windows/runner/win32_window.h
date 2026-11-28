@@ -41,8 +41,11 @@ class Win32Window {
 
   RECT GetClientArea();
 
+  // DWMWA_COLOR_DEFAULT: the system's own border colour.
+  static constexpr COLORREF kDefaultBorder = 0xFFFFFFFF;
+
   // Title bar colours (Windows 11; Windows 10 only applies |dark|).
-  // Colours are 0x00BBGGRR (COLORREF).
+  // Colours are 0x00BBGGRR (COLORREF), or kDefaultBorder for |border|.
   void SetChrome(bool dark, COLORREF caption, COLORREF text, COLORREF border);
 
   // Borderless full screen on the window's monitor.
@@ -88,7 +91,7 @@ class Win32Window {
   bool dark_ = true;
   COLORREF caption_ = RGB(0x0A, 0x0F, 0x16);
   COLORREF text_ = RGB(0xEE, 0xF4, 0xFA);
-  COLORREF border_ = RGB(0x2B, 0x37, 0x48);
+  COLORREF border_ = kDefaultBorder;
   HBRUSH background_ = nullptr;
 
   bool fullscreen_ = false;
