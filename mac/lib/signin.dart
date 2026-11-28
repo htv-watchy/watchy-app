@@ -52,7 +52,9 @@ class PasskeySignIn {
       throw _UseBrowser();
     } on PasskeyUnsupportedException {
       throw _UseBrowser();
-    } on AuthenticatorException {
+    } on ApiException {
+      rethrow;
+    } catch (_) {
       throw ApiException("Couldn't use your passkey. Try again.");
     }
   }
@@ -74,6 +76,8 @@ class PasskeySignIn {
     } on PlatformException catch (e) {
       if (e.code == 'CANCELED' || e.code == 'CANCELLED') throw AuthCancelled();
       throw ApiException("Couldn't open your browser.");
+    } catch (_) {
+      throw ApiException("Couldn't open your browser.");
     }
     return api.auth.exchange(handoffCode(result, p.state), p.verifier, redirect);
   }
@@ -90,7 +94,9 @@ class PasskeySignIn {
       await api.auth.passkeyRegisterVerify(token, id, r.toJson());
     } on PasskeyAuthCancelledException {
       throw AuthCancelled();
-    } on AuthenticatorException {
+    } on ApiException {
+      rethrow;
+    } catch (_) {
       throw ApiException("That passkey couldn't be added. Try again.");
     }
   }

@@ -120,7 +120,8 @@ class OsSecrets implements Secrets {
   @override
   Future<String?> read(String key) async { try { return await _s.read(key: key); } catch (_) { return null; } }
   @override
-  Future<void> write(String key, String value) => _s.write(key: key, value: value);
+  // A Linux desktop without a keyring can't store it: the session then lasts until the app quits.
+  Future<void> write(String key, String value) async { try { await _s.write(key: key, value: value); } catch (_) {} }
   @override
   Future<void> delete(String key) async { try { await _s.delete(key: key); } catch (_) {} }
 }

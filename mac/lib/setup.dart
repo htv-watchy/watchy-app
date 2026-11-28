@@ -49,6 +49,8 @@ class _SetupScreenState extends State<SetupScreen> {
       if (mounted && run == _run) setState(() => _busy = _Busy.none);
     } on ApiException catch (e) {
       if (mounted && run == _run) setState(() { _busy = _Busy.none; _error = e.message; });
+    } catch (_) {
+      if (mounted && run == _run) setState(() { _busy = _Busy.none; _error = 'Sign-in failed. Try again.'; });
     }
   }
 
