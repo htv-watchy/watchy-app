@@ -14,7 +14,7 @@ Repo `watchy-app`: the Watchy Flutter app in `mac/` (package `watchy_mac`): macO
 
 Tests in `mac/test/`: unit tests over `lib/*.dart` logic, widget tests with hand-written fakes (no mocktail), goldens tagged `golden` (skipped unless `--run-skipped`). Run from `mac/`; fixtures `File('../tests/fixtures/…')`. Never construct a real media_kit `Player` in tests. Commands: `.claude/LAYERS.md` → QA. QA plans live in `.qa/` (gitignored).
 
-Integration evidence: `cd mac && flutter analyze && flutter test`, plus the platform build named in the task when platform-engineer changed anything. Until `main` has a first commit on origin, compare against the local base branch, or say the base does not exist yet.
+Integration evidence: `cd mac && flutter analyze && flutter test`, plus the platform build named in the task when platform-engineer changed anything.
 
 ## Inputs (from the brief)
 - The task: goal, acceptance criteria, base branch.
