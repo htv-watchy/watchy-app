@@ -3,6 +3,8 @@ Goal: ship Watchy on iOS and Android with the approved Watchy App phone and tabl
 
 Design: Watchy App Figma `cKEbDDUneo5Bfn8WY3g7x2`, page "Screens - Mobile" (`1:3`). Fonts and icons follow `../watchy/docs/design/foundations/fonts-and-icons.md` (Barlow Condensed + PT Sans, Phosphor Regular), which wins over the fonts and icons drawn in the App file. Sign-in follows `../watchy/docs/pi-auth-service.md` (v2, key.zuxi.me).
 
+Dependencies approved by Marcus (2026-11-28) for this phase: `phosphor_flutter`, `passkeys`, `flutter_secure_storage`, `flutter_web_auth_2`, `app_links`. Any other new package still needs his approval.
+
 Phone frames (Dark / Light): Home `29:1290` / `29:1474` · Game sheet `30:1304` / `30:1401` · Guide `20:334` / `20:422` · Settings `20:466` / `20:513` · Sign in `21:436` / `21:473` · Sign in waiting for browser `37:140` · Player landscape `21:500` · Approve TV sign-in `38:1610`.
 Tablet frames: Home `33:1635` · Game sheet `33:2004` · Guide `22:692` · Settings `33:2491` · Sign in `23:2070`. Splash page `34:124`.
 
@@ -39,7 +41,7 @@ Status: todo   Depends: A4   Session: —
 Accept: landscape player per `21:500`: tap toggles controls, back, pause, ±10 s, live edge, broadcast chips; no hover-only controls on touch. Cast and PiP buttons only if Marcus approves the extra dependencies.
 
 ## A8 · Sign-in v2 on every platform (POO-23)
-Status: backlog   Depends: A3; watchy PR 9 deployed; Apple Team ID and Android release cert; Marcus approves the new dependencies   Session: —
+Status: backlog   Depends: A3; watchy PR 9 deployed; Apple Team ID and Android release cert   Session: —
 Accept: Split sign-in per `21:436` / `23:2070` and the waiting screen `37:140`. On iOS and Android the passkey button uses native passkeys (Face ID / fingerprint) through `/api/passkey/native/*` (contract section "Native passkeys in the phone app", watchy PR 9), with the PKCE browser handoff as the fallback and on desktop; adding a passkey from the app uses `/api/passkey/native/register/*`. iOS needs the `webcredentials:key.zuxi.me` Associated Domains entitlement; Android needs its package and release cert in assetlinks. Password fallback signs in with `device`; device token in the OS secure store, no saved password; `refresh` on launch and on stream 401/403/404; sign out calls `/api/signout`.
 
 ## A9 · Approve TV sign-in from the phone
