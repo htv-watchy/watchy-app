@@ -38,9 +38,14 @@ Note: "Manage account" (in the Figma account row) waits for A8: opening the brow
 | A4.2 | main agent | `mac/test/shell_test.dart` | done |
 
 ## A5 · Phone and tablet Home and game sheet
-Status: todo   Depends: A4   Session: —
+Status: done   Depends: A4   Session: cloud-3   Linear: POO-44
 Accept: hero carousel, Live now and Up next rails, a team rail, game sheet with broadcast list per `29:1290`, `30:1304`, `33:1635`, `33:2004`.
-Open question for Marcus: where the team rail's team comes from (a favourite team setting, or the most-watched team).
+Decided (Marcus, 2026-11-28): the team rail uses a Favourite team picked in Settings → Home (pref `favouriteTeam`); the rail is hidden until one is set.
+Note: touch widths get `TouchHome`; desktop keeps the list Home and its goldens. See all opens a sheet with the rail's full grid. Phone sheet is a bottom sheet; tablet is a centred 600-wide dialog.
+| ID | Agent | Files | Status |
+| A5.1 | main agent | `mac/lib/home.dart`, `mac/lib/game_sheet.dart`, `mac/lib/assets.dart` | done |
+| A5.2 | main agent | `mac/lib/settings.dart`, `mac/lib/main.dart` | done |
+| A5.3 | main agent | `mac/test/home_test.dart`, `mac/test/shell_test.dart` | done |
 
 ## A6 · Phone and tablet Guide
 Status: done   Depends: A4   Session: cloud-3   Linear: POO-45
