@@ -248,7 +248,9 @@ jobs:
         run: |
           set -eu
           grep -qx 'export WATCHY_PACKAGE=${{ matrix.kind }}' /usr/bin/watchy || { echo "::error::wrapper does not set WATCHY_PACKAGE=${{ matrix.kind }}"; cat /usr/bin/watchy; exit 1; }
-          test -f /usr/share/applications/watchy.desktop
+          test -f /usr/share/applications/me.watchy.watchy.desktop
+          test -f /usr/share/icons/hicolor/512x512/apps/me.watchy.watchy.png
+          test -f /usr/share/metainfo/me.watchy.watchy.metainfo.xml
           export LD_LIBRARY_PATH=/opt/watchy/deps:/opt/watchy/lib
           missing=$( { echo /opt/watchy/watchy; find /opt/watchy -name '*.so*' -type f; } | while read -r f; do
             ldd "$f" | grep 'not found' | sed "s|^|$f: |" || true
