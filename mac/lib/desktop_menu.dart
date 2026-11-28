@@ -10,6 +10,7 @@ import 'settings.dart' show accountUrl;
 /// the app and window items.
 
 bool get _mac => defaultTargetPlatform == TargetPlatform.macOS;
+bool get _linux => defaultTargetPlatform == TargetPlatform.linux;
 
 /// "⌘R" on macOS, "Ctrl+R" elsewhere: for tooltips.
 String shortcutLabel(String key) => _mac ? '⌘$key' : 'Ctrl+$key';
@@ -131,16 +132,17 @@ class DesktopMenuBar extends StatelessWidget {
   }
 }
 
-/// macOS and Windows window chrome (`watchy/window` channel in `macos/Runner/MainFlutterWindow.swift` and
-/// `windows/runner/flutter_window.cpp`): the title bar takes the app background (on macOS the traffic lights
-/// sit on the page), and the player can go full screen. Linux has its own (`linux_window.dart`).
+/// macOS, Windows and Linux window chrome (`watchy/window` channel in `macos/Runner/MainFlutterWindow.swift`,
+/// `windows/runner/flutter_window.cpp` and `linux/runner/my_application.cc`, where it paints the GTK header bar):
+/// the title bar takes the app background (on macOS the traffic lights sit on the page), and the player can go
+/// full screen.
 /// No-ops on other platforms and in tests.
 class WindowChrome {
   static const _ch = MethodChannel('watchy/window');
   static Color? _app;
 
   static Future<void> _call(String method, [Object? args]) async {
-    if (kIsWeb || !(_mac || defaultTargetPlatform == TargetPlatform.windows)) return;
+    if (kIsWeb || !(_mac || _linux || defaultTargetPlatform == TargetPlatform.windows)) return;
     try {
       await _ch.invokeMethod<void>(method, args);
     } on MissingPluginException {
