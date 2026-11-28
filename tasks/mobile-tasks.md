@@ -7,11 +7,11 @@ Phone frames (Dark / Light): Home `29:1290` / `29:1474` · Game sheet `30:1304` 
 Tablet frames: Home `33:1635` · Game sheet `33:2004` · Guide `22:692` · Settings `33:2491` · Sign in `23:2070`. Splash page `34:124`.
 
 ## A1 · Add iOS and Android targets
-Status: in-progress   Depends: —   Session: cloud-1   Linear: POO-36
+Status: review   Depends: —   Session: cloud-1   Linear: POO-36
 Accept: `mac/ios` and `mac/android` exist (bundle id `me.watchy.app`, display name "Watchy", iOS 15+, Android minSdk 24, INTERNET permission); updater is off on iOS and Android; Auto stream format picks fMP4 on iOS and Android; desktop runners and release assets unchanged; CI builds an Android debug APK and an unsigned iOS build on PRs; `flutter analyze` and `flutter test` pass.
 | ID | Agent | Files | Status |
-| A1.1 | platform-engineer | `mac/ios/**`, `mac/android/**`, `.github/workflows/app.yml`, `.gitignore` | in-progress |
-| A1.2 | logic-builder | `mac/lib/updater.dart`, `mac/lib/streams.dart`, `mac/test/streams_test.dart` | in-progress |
+| A1.1 | platform-engineer | `mac/ios/**`, `mac/android/**`, `.github/workflows/app.yml`, `.gitignore` | done |
+| A1.2 | logic-builder | `mac/lib/updater.dart`, `mac/lib/streams.dart`, `mac/test/streams_test.dart` | done |
 
 ## A2 · Fonts, icons and type roles
 Status: todo   Depends: —   Session: —
