@@ -7,17 +7,10 @@
 #include <memory>
 #include <string>
 
-// A class abstraction for a high DPI-aware Win32 Window. Intended to be
-// inherited from by classes that wish to specialize with custom
-// rendering and input handling
+// The Watchy top-level window: an Ice-coloured title bar and border, a minimum
+// size, the last position restored on launch, and full screen.
 class Win32Window {
  public:
-  struct Point {
-    unsigned int x;
-    unsigned int y;
-    Point(unsigned int x, unsigned int y) : x(x), y(y) {}
-  };
-
   struct Size {
     unsigned int width;
     unsigned int height;
@@ -25,78 +18,82 @@ class Win32Window {
         : width(width), height(height) {}
   };
 
+  // Window class name, also used by main.cpp to find a running instance.
+  static constexpr const wchar_t* kClassName = L"WATCHY_WINDOW";
+
   Win32Window();
   virtual ~Win32Window();
 
-  // Creates a win32 window with |title| that is positioned and sized using
-  // |origin| and |size|. New windows are created on the default monitor. Window
-  // sizes are specified to the OS in physical pixels, hence to ensure a
-  // consistent size this function will scale the inputted width and height as
-  // as appropriate for the default monitor. The window is invisible until
-  // |Show| is called. Returns true if the window was created successfully.
-  bool Create(const std::wstring& title, const Point& origin, const Size& size);
+  // Creates the window hidden, at its saved placement or centred on the
+  // primary monitor at |size| logical pixels. Show() displays it.
+  bool Create(const std::wstring& title, const Size& size, const Size& min_size);
 
-  // Show the current window. Returns true if the window was successfully shown.
+  // Shows the window for the first time (restoring a saved maximised state).
   bool Show();
 
-  // Release OS resources associated with window.
   void Destroy();
 
-  // Inserts |content| into the window tree.
   void SetChildContent(HWND content);
 
-  // Returns the backing Window handle to enable clients to set icon and other
-  // window properties. Returns nullptr if the window has been destroyed.
   HWND GetHandle();
 
-  // If true, closing this window will quit the application.
   void SetQuitOnClose(bool quit_on_close);
 
-  // Return a RECT representing the bounds of the current client area.
   RECT GetClientArea();
 
+  // Title bar colours (Windows 11; Windows 10 only applies |dark|).
+  // Colours are 0x00BBGGRR (COLORREF).
+  void SetChrome(bool dark, COLORREF caption, COLORREF text, COLORREF border);
+
+  // Borderless full screen on the window's monitor.
+  void SetFullscreen(bool fullscreen);
+  bool IsFullscreen() const { return fullscreen_; }
+
  protected:
-  // Processes and route salient window messages for mouse handling,
-  // size change and DPI. Delegates handling of these to member overloads that
-  // inheriting classes can handle.
   virtual LRESULT MessageHandler(HWND window,
                                  UINT const message,
                                  WPARAM const wparam,
                                  LPARAM const lparam) noexcept;
 
-  // Called when CreateAndShow is called, allowing subclass window-related
-  // setup. Subclasses should return false if setup fails.
   virtual bool OnCreate();
 
-  // Called when Destroy is called.
   virtual void OnDestroy();
 
  private:
   friend class WindowClassRegistrar;
 
-  // OS callback called by message pump. Handles the WM_NCCREATE message which
-  // is passed when the non-client area is being created and enables automatic
-  // non-client DPI scaling so that the non-client area automatically
-  // responds to changes in DPI. All other messages are handled by
-  // MessageHandler.
   static LRESULT CALLBACK WndProc(HWND const window,
                                   UINT const message,
                                   WPARAM const wparam,
                                   LPARAM const lparam) noexcept;
 
-  // Retrieves a class instance pointer for |window|
   static Win32Window* GetThisFromHandle(HWND const window) noexcept;
 
-  // Update the window frame's theme to match the system theme.
-  static void UpdateTheme(HWND const window);
+  // Before the app sets its own chrome: follow the Windows light/dark setting
+  // with the Ice palette, so the first frame never flashes white.
+  void ApplySystemChrome();
+  void ApplyChrome();
+  void SavePlacement();
 
   bool quit_on_close_ = false;
 
-  // window handle for top level window.
   HWND window_handle_ = nullptr;
 
-  // window handle for hosted content.
   HWND child_content_ = nullptr;
+
+  Size min_size_{0, 0};
+  int show_command_ = SW_SHOWNORMAL;
+
+  bool app_chrome_ = false;
+  bool dark_ = true;
+  COLORREF caption_ = RGB(0x0A, 0x0F, 0x16);
+  COLORREF text_ = RGB(0xEE, 0xF4, 0xFA);
+  COLORREF border_ = RGB(0x2B, 0x37, 0x48);
+  HBRUSH background_ = nullptr;
+
+  bool fullscreen_ = false;
+  LONG_PTR saved_style_ = 0;
+  WINDOWPLACEMENT saved_placement_{sizeof(WINDOWPLACEMENT)};
 };
 
 #endif  // RUNNER_WIN32_WINDOW_H_

@@ -7,6 +7,7 @@ import 'package:media_kit/media_kit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'api.dart';
+import 'desktop_window.dart';
 import 'approve.dart';
 import 'auth.dart' show isLinkUrl, linkCode;
 import 'guide.dart';
@@ -16,6 +17,7 @@ import 'nav.dart';
 import 'player.dart';
 import 'settings.dart';
 import 'setup.dart';
+import 'shortcuts.dart';
 import 'updater.dart';
 import 'icons.dart';
 import 'ui.dart';
@@ -123,7 +125,7 @@ class _WatchyAppState extends State<WatchyApp> {
           darkTheme: watchyTheme(Brightness.dark),
           themeMode: mode.mode,
           // copyWith(extensions:) replaces them all, so keep the palette next to the width-based type roles.
-          builder: (context, child) => Theme(data: Theme.of(context).copyWith(extensions: [WatchyType.forWidth(MediaQuery.sizeOf(context).width), WatchyColors.of(context)]), child: child!),
+          builder: (context, child) => Theme(data: Theme.of(context).copyWith(extensions: [WatchyType.forWidth(MediaQuery.sizeOf(context).width), WatchyColors.of(context)]), child: DesktopWindow(child: child!)),
           home: _ready
               ? Shell(api: widget.api, onSignOut: _signOut)
               : SetupScreen(api: widget.api, error: _setupError, onDone: _signedIn),
@@ -236,8 +238,17 @@ class _ShellState extends State<Shell> {
 
     final live = (_channels == null) ? null : buildGames(_channels!, _guide);
     final form = FormFactor.of(context);
-    if (form.touch) return _touchShell(form, live);
-    return Scaffold(
+    // Ctrl (Cmd on macOS) shortcuts; the Focus gives them a starting point under this route.
+    Widget keys(Widget child) => CallbackShortcuts(
+          bindings: shellShortcuts(
+            refresh: _load,
+            settings: () => form.touch ? setState(() => _tab = 2) : showSettings(context, widget.api.prefs),
+            tab: (i) => setState(() => _tab = i),
+          ),
+          child: Focus(autofocus: true, child: child),
+        );
+    if (form.touch) return keys(_touchShell(form, live));
+    return keys(Scaffold(
       body: Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(36, 22, 36, 10),
@@ -273,7 +284,7 @@ class _ShellState extends State<Shell> {
                   : HomeView(games: live, error: _error, onPlay: _play),
         ),
       ]),
-    );
+    ));
   }
 
   /// Phone and tablet: wordmark header, Home / Guide / Settings in the bottom nav, pull to refresh.
