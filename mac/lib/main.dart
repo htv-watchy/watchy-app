@@ -119,7 +119,7 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) {
     final c = context.c;
     Widget tab(String label, int i) {
-      final sel = _tab == i;
+      final sel = (_tab == 1 ? 1 : 0) == i; // Settings (2) is a dialog on desktop: show Home
       return Padding(
         padding: const EdgeInsets.only(right: 6),
         child: TextButton(
@@ -205,7 +205,9 @@ class _ShellState extends State<Shell> {
                 const Wordmark(size: 26),
                 const Spacer(),
                 if (_error != null && !settings) Flexible(child: Text(_error!, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.type.bodyS.copyWith(color: c.error))),
-                // Desktop windows narrower than 1100 get this layout too; iOS and Android never have an update.
+                // Desktop windows narrower than 1100 get this layout too: a mouse can't pull to refresh,
+                // so they keep the Refresh button. iOS and Android never have an update.
+                if (updaterSupported() && !settings) IconButton(tooltip: 'Refresh', onPressed: _load, icon: Icon(Ph.retry, color: c.dim, size: 24)),
                 if (_update != null)
                   IconButton(tooltip: 'Update to ${_update!.version}', onPressed: () => installUpdate(context, _update!), icon: Icon(Ph.update, color: c.accent, size: 24)),
               ]),
