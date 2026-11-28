@@ -21,13 +21,13 @@ Accept: Barlow Condensed SemiBold and PT Sans Regular/Bold bundled (OFL texts in
 Note: phosphor_flutter 2.1.0 (latest) doesn't compile on Flutter 3.50 (`IconData` is now a final class), so the Phosphor Regular font is bundled and mapped in `mac/lib/icons.dart` instead; no new dependency.
 
 ## A3 · Ice colours and light/dark/system theme
-Status: in-progress   Depends: A2   Session: cloud-1
+Status: review   Depends: A2   Session: cloud-1
 Accept: palette from `../watchy/tokens/watchy.tokens.json` (Ice Dark and Light); theme follows Settings → Appearance (System, Light, Dark), persisted; brand strips stay dark in both.
 Note: "brand strips" = matchup/hero artwork tiles; with the token rule "video UI is always Dark" (tokens.md §5) the player and anything drawn over video or artwork pin the Dark palette.
 | ID | Agent | Files | Status |
-| A3.1 | feature-builder | `mac/lib/ui.dart`, `mac/lib/main.dart`, `mac/lib/settings.dart` | todo |
-| A3.2 | component-builder | `mac/lib/home.dart`, `mac/lib/guide.dart`, `mac/lib/setup.dart`, `mac/lib/player.dart`, `mac/lib/updater.dart` | todo |
-| A3.3 | test-writer | `mac/test/theme_test.dart`, `mac/test/goldens/*` | todo |
+| A3.1 | main agent | `mac/lib/ui.dart`, `mac/lib/main.dart`, `mac/lib/settings.dart` | done |
+| A3.2 | main agent | `mac/lib/home.dart`, `mac/lib/guide.dart`, `mac/lib/setup.dart`, `mac/lib/player.dart`, `mac/lib/updater.dart` | done |
+| A3.3 | main agent | `mac/test/theme_test.dart`, `mac/test/goldens/*` | done |
 
 ## A4 · Phone and tablet shell, Settings
 Status: todo   Depends: A3   Session: —
