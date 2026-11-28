@@ -49,5 +49,7 @@ Status: backlog   Depends: A8; Apple Team ID and Android release certificate   S
 Accept: `https://key.zuxi.me/link` opens the app (Associated Domains, verified app link); approve screen per `38:1610`.
 
 ## A10 · Signed phone releases
-Status: backlog   Depends: A1; signing material from Marcus   Session: —
-Accept: release workflow builds a signed Android APK/AAB and an iOS build for TestFlight from repository secrets (names only in the workflow).
+Status: review   Depends: A1; signing material from Marcus   Session: cloud-1   Linear: POO-40
+Accept: a manual release run builds a release-signed Android APK (plus an AAB artifact) and a signed iOS IPA (Ad Hoc, or Enterprise) from repository secrets (names only in the workflow, nothing printed); the release gets `Watchy-<v>-android.apk`, `Watchy-<v>-ios.ipa` and `manifest.plist`; GitHub Pages serves an install page with the `itms-services` link; missing secrets or a failed phone build never block the desktop release; PR builds stay debug/unsigned; desktop asset names unchanged. Scope changed from TestFlight to install from a link (Marcus, 2026-11-28).
+| ID | Agent | Files | Status |
+| A10.1 | platform-engineer | `.github/workflows/app.yml`, `mac/android/app/build.gradle.kts`, `mac/ios/Flutter/Release.xcconfig`, `mac/ios/.gitignore`, `mac/packaging/ios_signing.sh`, `mac/packaging/ios_ota.sh`, `docs/phone-signing.md` | done |

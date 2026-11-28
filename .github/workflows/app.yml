@@ -1,10 +1,13 @@
-# Builds the Watchy desktop apps and, when run manually, publishes them as a GitHub release.
+# Builds the Watchy apps and, when run manually, publishes them as a GitHub release.
 #
 #   Pull requests: build everything (as version 0.0.0) to check nothing is broken,
 #   including debug Android/iOS builds (unsigned, workflow artifacts only, never released).
 #   Actions tab -> "Desktop apps" -> Run workflow (version, e.g. 2.0.0): build and publish
-#   release v<version> with all installers attached. Installed apps update themselves
-#   from the latest release.
+#   release v<version> with all installers attached. Installed desktop apps update themselves
+#   from the latest release. With the phone signing secrets set, the release also gets a
+#   signed Android APK, a signed iOS IPA (Ad Hoc or Enterprise) and its manifest.plist, and
+#   GitHub Pages serves an install page (https://<owner>.github.io/<repo>/) for both phones.
+#   A phone build that is missing its secrets or fails never blocks the desktop release.
 #
 # No stream key is built into any app: users sign in at https://tv.zuxi.me/auth/key.
 #
@@ -12,6 +15,12 @@
 #   MACOS_CERT_P12_BASE64, MACOS_CERT_PASSWORD,
 #   APPLE_ID, APPLE_APP_PASSWORD, APPLE_TEAM_ID         Developer ID signing + notarization;
 #                                                         without them macOS warns on first open
+#   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
+#   ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD              signed release APK (+ AAB artifact)
+#   IOS_DIST_CERT_P12_BASE64, IOS_DIST_CERT_PASSWORD,
+#   IOS_PROVISIONING_PROFILE_BASE64, APPLE_TEAM_ID       signed IPA for install from a link
+#                                                         (see mac/packaging/ios_signing.sh)
+# The install page needs Settings -> Pages -> Source: "GitHub Actions" (once).
 name: Desktop apps
 
 on:
@@ -33,6 +42,8 @@ concurrency:
 
 env:
   VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || '0.0.0' }}
+  # Phone builds only: Android versionCode / iOS CFBundleVersion must grow with every release.
+  BUILD_NUMBER: ${{ github.run_number }}
 
 jobs:
   macos:
@@ -127,12 +138,16 @@ jobs:
           name: linux
           path: dist/*
 
-  # Mobile builds are CI checks only: debug, unsigned, uploaded as workflow artifacts
-  # (android-debug, ios-unsigned). They are not release dependencies and publish nothing.
+  # Phone builds. Pull requests: debug and unsigned, uploaded as workflow artifacts only
+  # (android-debug, ios-unsigned), never released. Manual runs with the signing secrets: signed
+  # release builds (android-release, ios-release) that the release job attaches. Without the
+  # secrets a manual run falls back to the unsigned builds and the release has no phone apps.
   android:
-    name: Android (debug APK)
+    name: Android (APK)
     timeout-minutes: 45
     runs-on: ubuntu-latest
+    outputs:
+      signed: ${{ steps.key.outputs.path != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -143,30 +158,124 @@ jobs:
         with:
           channel: stable
           cache: true
-      - name: Build
+      - name: Signing key
+        id: key
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for v in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!v}" ]; then
+              echo "::warning::$v is not set: building a debug APK, no Android app in this release."
+              exit 0
+            fi
+          done
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/watchy-release.jks"
+          echo "path=$RUNNER_TEMP/watchy-release.jks" >> "$GITHUB_OUTPUT"
+      - name: Build signed release
+        if: steps.key.outputs.path != ''
+        working-directory: mac
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ steps.key.outputs.path }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          flutter test
+          args=(--release --build-name="$VERSION" --build-number="$BUILD_NUMBER" --dart-define=APP_VERSION="$VERSION")
+          flutter build apk "${args[@]}"
+          flutter build appbundle "${args[@]}"
+          mkdir -p ../dist ../dist-aab
+          cp build/app/outputs/flutter-apk/app-release.apk "../dist/Watchy-$VERSION-android.apk"
+          cp build/app/outputs/bundle/release/app-release.aab "../dist-aab/Watchy-$VERSION-android.aab"
+          # Prove the APK carries the release key (not the debug fallback) and show its public
+          # certificate fingerprint, which assetlinks.json and the key service need.
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          "$apksigner" verify --print-certs "../dist/Watchy-$VERSION-android.apk" > certs.txt
+          if grep -q "CN=Android Debug" certs.txt; then echo "::error::APK is signed with the debug key"; exit 1; fi
+          sha=$(grep -m1 'certificate SHA-256 digest' certs.txt | awk '{print $NF}' | tr a-f A-F | sed 's/../&:/g; s/:$//')
+          echo "Release certificate SHA-256: $sha"
+          {
+            echo "### Android signing"
+            echo "Release certificate SHA-256 (for assetlinks.json and ANDROID_CERT_SHA256): \`$sha\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Build debug
+        if: steps.key.outputs.path == ''
         working-directory: mac
         run: flutter build apk --debug --build-name="$VERSION" --dart-define=APP_VERSION="$VERSION"
       - uses: actions/upload-artifact@v4
+        if: steps.key.outputs.path != ''
+        with:
+          name: android-release
+          path: dist/*
+      - uses: actions/upload-artifact@v4
+        if: steps.key.outputs.path != ''
+        with:
+          name: android-aab
+          path: dist-aab/*
+      - uses: actions/upload-artifact@v4
+        if: steps.key.outputs.path == ''
         with:
           name: android-debug
           path: mac/build/app/outputs/flutter-apk/app-debug.apk
 
   ios:
-    name: iOS (unsigned debug)
+    name: iOS (IPA)
     timeout-minutes: 60
     runs-on: macos-latest
+    outputs:
+      signed: ${{ steps.sign.outputs.ready == 'true' }}
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-      - name: Build
+      - name: Signing setup
+        id: sign
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: mac
+        env:
+          IOS_DIST_CERT_P12_BASE64: ${{ secrets.IOS_DIST_CERT_P12_BASE64 }}
+          IOS_DIST_CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: packaging/ios_signing.sh
+      - name: Build signed IPA
+        if: steps.sign.outputs.ready == 'true'
+        working-directory: mac
+        run: |
+          flutter test
+          flutter build ipa --release --build-name="$VERSION" --build-number="$BUILD_NUMBER" \
+            --dart-define=APP_VERSION="$VERSION" --export-options-plist="$RUNNER_TEMP/ExportOptions.plist"
+          mkdir -p ../dist
+          ipa=$(ls build/ios/ipa/*.ipa | head -1)
+          cp "$ipa" "../dist/Watchy-$VERSION-ios.ipa"
+          # Release copy of the manifest, pointing at the IPA in the same release.
+          packaging/ios_ota.sh manifest "$VERSION" \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/Watchy-$VERSION-ios.ipa" > ../dist/manifest.plist
+          codesign -dv --verbose=2 build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app 2>&1 | grep -E '^(Authority|TeamIdentifier)=' | head -2 || true
+      - name: Build unsigned
+        if: steps.sign.outputs.ready != 'true'
         working-directory: mac
         run: |
           flutter build ios --debug --no-codesign --build-name="$VERSION" --dart-define=APP_VERSION="$VERSION"
           cd build/ios/iphoneos && zip -qry ../../../Runner-ios-unsigned.zip Runner.app
+      - name: Remove signing keychain
+        if: always() && steps.sign.outputs.keychain != ''
+        run: |
+          security delete-keychain "${{ steps.sign.outputs.keychain }}" || true
+          rm -f mac/ios/Flutter/Signing.xcconfig
       - uses: actions/upload-artifact@v4
+        if: steps.sign.outputs.ready == 'true'
+        with:
+          name: ios-release
+          path: dist/*
+      - uses: actions/upload-artifact@v4
+        if: steps.sign.outputs.ready != 'true'
         with:
           name: ios-unsigned
           path: mac/Runner-ios-unsigned.zip
@@ -174,8 +283,11 @@ jobs:
   release:
     name: Publish release
     timeout-minutes: 15
-    if: github.event_name == 'workflow_dispatch'
-    needs: [macos, windows, linux]
+    # Waits for the phone jobs but never depends on them: the desktop builds alone decide.
+    if: >-
+      always() && github.event_name == 'workflow_dispatch' &&
+      needs.macos.result == 'success' && needs.windows.result == 'success' && needs.linux.result == 'success'
+    needs: [macos, windows, linux, android, ios]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -183,15 +295,21 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          # Desktop artifacts only: the mobile CI artifacts must never become release assets.
-          pattern: "{macos,windows,linux}"
+          # Desktop installers plus the signed phone builds. The debug/unsigned phone artifacts
+          # (android-debug, ios-unsigned) and the AAB must never become release assets.
+          pattern: "{macos,windows,linux,android-release,ios-release}"
           path: dist
           merge-multiple: true
       - name: Create release v${{ env.VERSION }}
         env:
           GH_TOKEN: ${{ github.token }}
+          ANDROID_RESULT: ${{ needs.android.result }}
+          IOS_RESULT: ${{ needs.ios.result }}
         run: |
           ls -la dist
+          [ "$ANDROID_RESULT" = success ] || echo "::warning::Android build $ANDROID_RESULT: no APK in this release."
+          [ "$IOS_RESULT" = success ] || echo "::warning::iOS build $IOS_RESULT: no IPA in this release."
+          page="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/"
           {
             echo "Watchy $VERSION for macOS, Windows and Linux."
             echo
@@ -203,5 +321,55 @@ jobs:
             echo "| Mac | \`Watchy-$VERSION-macos.dmg\` |"
             echo "| Windows | \`Watchy-$VERSION-windows-x64-setup.exe\` (or the portable .zip) |"
             echo "| Linux | \`Watchy-$VERSION-linux-x86_64.AppImage\` (or the .tar.gz) |"
+            if [ -f "dist/Watchy-$VERSION-android.apk" ]; then
+              echo "| Android | \`Watchy-$VERSION-android.apk\` |"
+            fi
+            if [ -f "dist/Watchy-$VERSION-ios.ipa" ]; then
+              echo "| iPhone / iPad | Open [$page]($page) in Safari (registered devices only) |"
+            fi
           } > notes.md
           gh release create "v$VERSION" dist/* --target "$GITHUB_SHA" --title "Watchy $VERSION" --notes-file notes.md
+
+  # Install page for the phones on GitHub Pages: iOS installs over the air only from an HTTPS
+  # itms-services link to a manifest, which a release page cannot show. The page hosts the
+  # manifest and a copy of the IPA (no redirects); the APK link points at the release asset.
+  # Needs Settings -> Pages -> Source "GitHub Actions"; if Pages is off the release still stands.
+  install-page:
+    name: Phone install page
+    if: always() && needs.release.result == 'success' && needs.ios.outputs.signed == 'true'
+    needs: [release, android, ios]
+    continue-on-error: true
+    timeout-minutes: 15
+    runs-on: macos-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: pages
+        uses: actions/configure-pages@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: ios-release
+          path: dist
+      - name: Build page
+        working-directory: mac
+        env:
+          PAGE_URL: ${{ steps.pages.outputs.base_url }}
+          ANDROID_SIGNED: ${{ needs.android.outputs.signed }}
+        run: |
+          apk=""
+          if [ "$ANDROID_SIGNED" = true ]; then
+            apk="https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/Watchy-$VERSION-android.apk"
+          fi
+          packaging/ios_ota.sh site "$VERSION" "$PAGE_URL" "../dist/Watchy-$VERSION-ios.ipa" "$apk" ../site
+          ls -la ../site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
