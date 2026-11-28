@@ -1,0 +1,55 @@
+# AGENTS.md: watchy-app facts for every agent
+
+## Design
+- Figma file: [Watchy App](https://www.figma.com/design/cKEbDDUneo5Bfn8WY3g7x2/Watchy-App)
+- Shared Figma file (palette and shared tokens): [Watchy](https://www.figma.com/design/p5OUFkxEnG3T8aSXC7Gpf9/Watchy), in the main watchy repo
+- Figma file key: `cKEbDDUneo5Bfn8WY3g7x2`; working page node: `<node-id>` (fill in once the working page exists)
+- Palette source: class `C` in `mac/lib/ui.dart`
+- Theme file: `watchyTheme()` and `titleFont` in `mac/lib/ui.dart` (text styles are inline today)
+- Code Connect targets: widgets in `mac/lib/ui.dart` and private row widgets in `home.dart` / `guide.dart`
+- Figma fields: research → ui-researcher · frames/prototype → canvas-designer · layout → ui-layout-engineer · type → type-designer · color → color-designer · a11y notes → a11y-designer · review notes → design-reviewer · Code Connect → app-bridge
+
+## Integrations
+- Auth contract: `../watchy/docs/pi-auth-service.md` (summary in `docs/app-map.md` → Data flow). Updates: GitHub releases/latest of `htv-watchy/watchy-app`.
+- Plans: `docs/integrations/<provider>-plan.md` (template `.claude/templates/integration-plan.md`; must be APPROVED before any integration work)
+
+## Layers
+Stack rules live in `.claude/LAYERS.md`; add overrides here in the same table format.
+
+## QA
+- Plan directory: `.qa/` (gitignored)
+- Default test budget per slice: 12
+- Base branch: `main`
+- Levels, doubles and commands: `.claude/LAYERS.md` → QA
+
+## Commands (run from `mac/`; use `~/fvm/versions/stable/bin/flutter` if `flutter` is not on PATH)
+- Analyze: `flutter analyze`
+- Format: `dart format <files>`
+- Test: `flutter test` (narrow: `flutter test test/<file>_test.dart --reporter expanded`)
+- Goldens: `flutter test --run-skipped --update-goldens test/screens_test.dart`
+- Run: `flutter run -d macos [--dart-define=AUTH_URL=...]`
+- Build: `flutter build macos|windows|linux --release --build-name=<v> --dart-define=APP_VERSION=<v>`; `./build_dmg.sh <v>`; `packaging/build_appimage.sh <v>`
+- There is no codegen (no build_runner).
+
+## Project conventions
+- Map of files, patterns and platforms: `docs/app-map.md`.
+- Flat `mac/lib/`; `StatefulWidget` + `setState`; `Api` passed by constructor; `Navigator.push` only for the player.
+- Keyboard focus nav via `Pressable` (FocusableActionDetector); player keys via `Focus.onKeyEvent`.
+- Terse style: inline TextStyles, Dart 3 records/patterns, relative imports in `lib/`, `package:watchy_mac/` in tests.
+
+## Hard rules
+- Never build a stream key into the app; never log the secret (`channelKey()`, `<url>`).
+- Updater release asset names (`-setup.exe`, `.dmg`, `-x86_64.AppImage`) stay stable.
+- Mobile-unsafe code (`dart:io` Process, `exit`, hover-only affordances) is gated by platform.
+- Never commit signing material (`.p12`, `.p8`, keystores, provisioning profiles, `key.properties`).
+- No new dependencies without the user's approval. Never edit sibling repos (`../watchy*`).
+
+## Git
+- Commits: agents   (agents = subagents commit their own files, no push · user = nobody but the user commits)
+- Format: Conventional Commits `<type>(<scope>): <summary>`; subagent trailer `Co-Authored-By: Claude <agent-name> <noreply@anthropic.com>`
+- Branches: `<type>/<task-id>-<slug>`, created by the main agent only
+- Scopes: `app`, `player`, `guide`, `home`, `updater`, `macos`, `windows`, `linux`, `ios`, `android`, `ci`, `deps`
+
+## Behavior rules format
+| ID | Rule | Edge cases | Status |
+| --- | --- | --- | --- |
