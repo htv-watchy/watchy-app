@@ -5,7 +5,7 @@
 - Shared Figma file (palette and shared tokens): [Watchy](https://www.figma.com/design/p5OUFkxEnG3T8aSXC7Gpf9/Watchy), in the main watchy repo
 - Figma file key: `cKEbDDUneo5Bfn8WY3g7x2`; working page node: `<node-id>` (fill in once the working page exists)
 - Palette source: class `C` in `mac/lib/ui.dart`
-- Theme file: `watchyTheme()` and `titleFont` in `mac/lib/ui.dart` (text styles are inline today)
+- Theme file: `watchyTheme()`, `titleFont`/`bodyFont` and the `WatchyType` type roles (`context.type.<role>`) in `mac/lib/ui.dart`; icons `Ph.<concept>` in `mac/lib/icons.dart`
 - Code Connect targets: widgets in `mac/lib/ui.dart` and private row widgets in `home.dart` / `guide.dart`
 - Figma fields: research → ui-researcher · frames/prototype → canvas-designer · layout → ui-layout-engineer · type → type-designer · color → color-designer · a11y notes → a11y-designer · review notes → design-reviewer · Code Connect → app-bridge
 
@@ -35,7 +35,7 @@ Stack rules live in `.claude/LAYERS.md`; add overrides here in the same table fo
 - Map of files, patterns and platforms: `docs/app-map.md`.
 - Flat `mac/lib/`; `StatefulWidget` + `setState`; `Api` passed by constructor; `Navigator.push` only for the player.
 - Keyboard focus nav via `Pressable` (FocusableActionDetector); player keys via `Focus.onKeyEvent`.
-- Terse style: inline TextStyles, Dart 3 records/patterns, relative imports in `lib/`, `package:watchy_mac/` in tests.
+- Terse style: type roles via `context.type` (no inline font sizes), Dart 3 records/patterns, relative imports in `lib/`, `package:watchy_mac/` in tests.
 
 ## Hard rules
 - Never build a stream key into the app; never log the secret (`channelKey()`, `<url>`).
