@@ -16,17 +16,19 @@ fetch appimagetool https://github.com/AppImage/appimagetool/releases/download/co
 export APPIMAGE_EXTRACT_AND_RUN=1 NO_STRIP=1
 
 APPDIR=build/AppDir
-ICONS=macos/Runner/Assets.xcassets/AppIcon.appiconset
+ICONS=packaging/icons   # Watchy logo, from packaging/make_icons.py
 APP_ID=me.watchy.watchy
 rm -rf "$APPDIR" && mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/share/applications" "$APPDIR/usr/share/metainfo"
 cp -R "$BUNDLE"/. "$APPDIR/usr/bin/"
 cp "packaging/$APP_ID.desktop" "$APPDIR/usr/share/applications/$APP_ID.desktop"
 cp "packaging/$APP_ID.metainfo.xml" "$APPDIR/usr/share/metainfo/$APP_ID.metainfo.xml"
 # Every hicolor size the docks, launchers and task switchers ask for (HiDPI uses the larger ones).
-for size in 16 32 64 128 256 512; do
+for size in 16 24 32 48 64 128 256 512; do
   mkdir -p "$APPDIR/usr/share/icons/hicolor/${size}x${size}/apps"
-  cp "$ICONS/app_icon_$size.png" "$APPDIR/usr/share/icons/hicolor/${size}x${size}/apps/$APP_ID.png"
+  cp "$ICONS/$size.png" "$APPDIR/usr/share/icons/hicolor/${size}x${size}/apps/$APP_ID.png"
 done
+mkdir -p "$APPDIR/usr/share/icons/hicolor/scalable/apps"
+cp packaging/app-icon.svg "$APPDIR/usr/share/icons/hicolor/scalable/apps/$APP_ID.svg"
 
 # Copy shared-library dependencies of the app and its plugins (libmpv, ffmpeg, ...)
 # into usr/lib; core system libs (glibc, GL, X11/Wayland) stay on the host per the
