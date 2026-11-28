@@ -36,7 +36,6 @@ class Api {
   String get username => prefs.getString('username') ?? '';
   String? get token => _tok;
   bool get signedIn => secret.isNotEmpty && base.isNotEmpty && (_tok != null || _pass != null);
-  String get accountUrl => '$authOrigin/account';
 
   /// Revokes this device on the server (best effort) and forgets everything but the username.
   Future<void> signOut() async {

@@ -7,6 +7,7 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:watchy_mac/api.dart';
 import 'package:watchy_mac/auth.dart';
+import 'package:watchy_mac/settings.dart';
 import 'package:watchy_mac/setup.dart';
 import 'package:watchy_mac/signin.dart';
 import 'package:watchy_mac/ui.dart';
@@ -170,5 +171,16 @@ void main() {
     await t.tap(find.text('Sign in').last);
     await t.pump();
     expect(find.text('Enter your username and password.'), findsOneWidget);
+  });
+
+  testWidgets('Settings has a Manage account link to key.zuxi.me/account', (t) async {
+    t.view.physicalSize = const Size(390, 1400);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await t.pumpWidget(MaterialApp(theme: watchyTheme(Brightness.dark, WatchyType.phone), home: Scaffold(body: SettingsView(prefs: prefs, username: 'alice', onSignOut: () {}))));
+    expect(find.text('Manage account'), findsOneWidget);
+    expect(accountUrl, 'https://key.zuxi.me/account');
   });
 }
