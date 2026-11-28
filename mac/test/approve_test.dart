@@ -225,4 +225,52 @@ void main() {
     expect(find.text('Approve sign-in on Living room TV (Android TV)?'), findsOneWidget);
     await t.pumpWidget(const SizedBox()); // cancels the Shell's timers
   });
+
+  testWidgets('a session that ended on lookup keeps the code for after signing in again', (t) async {
+    t.view.physicalSize = const Size(390, 844);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    var signedOut = true;
+    final (api, _) = await _api({});
+    final server = Api(api.prefs,
+        secrets: api.secrets,
+        auth: AuthClient(MockClient((r) async => switch (r.url.path) {
+              '/api/device/lookup' => signedOut ? http.Response('', 401) : http.Response(jsonEncode(_tv), 200),
+              '/api/password' => http.Response(jsonEncode({'token': 'wdt_new', 'username': 'marcus', 'base': 'https://example.invalid', 'secret': 's'}), 200),
+              _ => http.Response('', 503),
+            })));
+    await server.signedInWith((base: 'https://example.invalid', secret: 's', username: 'marcus', token: 'wdt_old', playlist: null, guide: null));
+    final links = StreamController<Uri>();
+    addTearDown(links.close);
+    await t.pumpWidget(WatchyApp(server, links: links.stream));
+    links.add(Uri.parse('https://key.zuxi.me/link?code=WXYZ2345'));
+    await t.pump();
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('Your session ended. Sign in again.'), findsOneWidget);
+    signedOut = false;
+    await t.enterText(find.byType(TextField).at(1), 'pw');
+    await t.tap(find.text('Sign in').last);
+    await t.pump();
+    await t.pump();
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('Approve sign-in on Living room TV (Android TV)?'), findsOneWidget);
+    await t.pumpWidget(const SizedBox()); // cancels the Shell's timers
+  });
+
+  testWidgets('a /link link without a usable code opens in the browser', (t) async {
+    final (api, _) = await _api({'/api/refresh': (503, null)});
+    final opened = <Uri>[];
+    final links = StreamController<Uri>();
+    addTearDown(links.close);
+    await t.pumpWidget(WatchyApp(api, links: links.stream, openBrowser: (u) async => opened.add(u)));
+    links.add(Uri.parse('https://key.zuxi.me/link'));
+    links.add(Uri.parse('https://key.zuxi.me/link?code=nope'));
+    links.add(Uri.parse('https://key.zuxi.me/authorize?x=1')); // not claimed: ignored
+    await t.pump();
+    expect(opened.map((u) => u.toString()), ['https://key.zuxi.me/link', 'https://key.zuxi.me/link?code=nope']);
+    expect(find.byType(ApproveScreen), findsNothing);
+    await t.pumpWidget(const SizedBox()); // cancels the Shell's timers
+  });
 }

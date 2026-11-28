@@ -5,9 +5,10 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'api.dart';
 import 'approve.dart';
-import 'auth.dart' show linkCode;
+import 'auth.dart' show isLinkUrl, linkCode;
 import 'guide.dart';
 import 'home.dart';
 import 'models.dart';
@@ -33,7 +34,9 @@ class WatchyApp extends StatefulWidget {
   /// Incoming `key.zuxi.me/link` links. Phones read them from the OS (app_links); desktop apps
   /// don't claim the link. Tests pass their own stream.
   final Stream<Uri>? links;
-  const WatchyApp(this.api, {super.key, this.links});
+  /// Opens a link the app can't use in the browser. Tests swap it.
+  final Future<void> Function(Uri)? openBrowser;
+  const WatchyApp(this.api, {super.key, this.links, this.openBrowser});
   @override
   State<WatchyApp> createState() => _WatchyAppState();
 }
@@ -65,7 +68,14 @@ class _WatchyAppState extends State<WatchyApp> {
   /// A scanned TV QR code: approve it now, or after signing in.
   void _onLink(Uri uri) {
     final code = linkCode(uri);
-    if (code == null) return;
+    if (code == null) {
+      // A claimed /link URL without a usable code: the web page can take the code by hand.
+      if (isLinkUrl(uri)) {
+        final open = widget.openBrowser ?? (u) => launchUrl(u, mode: LaunchMode.externalApplication);
+        open(uri).catchError((Object _) {});
+      }
+      return;
+    }
     if (_ready) {
       _approve(code);
     } else {
@@ -79,7 +89,10 @@ class _WatchyAppState extends State<WatchyApp> {
       final nav = _nav.currentState;
       if (nav == null || !mounted) return;
       final r = await nav.push<String>(MaterialPageRoute(builder: (_) => ApproveScreen(api: widget.api, code: code)));
-      if (r == ApproveScreen.signOut && mounted) _signOut('Your session ended. Sign in again.');
+      if (r == ApproveScreen.signOut && mounted) {
+        _signOut('Your session ended. Sign in again.');
+        _pendingCode = code; // approve after signing in again
+      }
     });
     WidgetsBinding.instance.scheduleFrame();
   }

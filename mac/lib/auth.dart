@@ -90,9 +90,12 @@ String? normalizeUserCode(String raw) {
   return RegExp(r'^[A-Z0-9]{8}$').hasMatch(c) ? c : null;
 }
 
+/// A `key.zuxi.me/link` URL, the path the phone apps claim.
+bool isLinkUrl(Uri uri) =>
+    uri.scheme == 'https' && uri.host == Uri.parse(authOrigin).host && (uri.path == '/link' || uri.path.startsWith('/link/'));
+
 String? linkCode(Uri uri) {
-  if (uri.scheme != 'https' || uri.host != Uri.parse(authOrigin).host) return null;
-  if (uri.path != '/link' && uri.path != '/link/' && !uri.path.startsWith('/link/')) return null;
+  if (!isLinkUrl(uri)) return null;
   final code = uri.queryParameters['code'];
   return code == null ? null : normalizeUserCode(code);
 }
@@ -233,7 +236,7 @@ class AuthClient {
   Future<void> deviceApprove(String token, String code, bool approve) => _device(() => _http.post(Uri.parse('$authOrigin/api/device/approve'),
       headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'}, body: jsonEncode({'user_code': code, 'approve': approve})));
 
-  /// Password sign-in with a device  /// Password sign-in with a device: the app success body (with a token).
+  /// Password sign-in with a device: the app success body (with a token).
   /// On a server without v2 routes, falls back to the v1 call (no token).
   Future<StreamInfo> password(String user, String pass) async {
     try {
