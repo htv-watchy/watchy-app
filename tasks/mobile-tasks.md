@@ -47,8 +47,12 @@ Status: todo   Depends: A4   Session: —
 Accept: guide per `20:334` and `22:692`: sticky channel column, sideways time scroll, now-line, tap to watch.
 
 ## A7 · Phone player
-Status: todo   Depends: A4   Session: —
+Status: review   Depends: A4   Session: cloud-2   Linear: POO-46
 Accept: landscape player per `21:500`: tap toggles controls, back, pause, ±10 s, live edge, broadcast chips; no hover-only controls on touch. Cast and PiP buttons only if Marcus approves the extra dependencies.
+Note: the player is a pushed route, so it doesn't need the A4 shell. Touch layout on iOS/Android (phones lock landscape, tablets don't); desktop player unchanged. The top-right options button opens the Stream format sheet. Cast and PiP left out (no approved dependency); screen wake lock is a follow-up (needs a dependency).
+| ID | Agent | Files | Status |
+| A7.1 | main agent | `mac/lib/player_controls.dart`, `mac/lib/player.dart` | done |
+| A7.2 | main agent | `mac/test/player_controls_test.dart` | done |
 
 ## A8 · Sign-in v2 on every platform (POO-23)
 Status: backlog   Depends: A3; watchy PR 9 deployed; Apple Team ID and Android release cert   Session: —
