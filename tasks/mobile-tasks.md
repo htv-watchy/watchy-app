@@ -1,0 +1,53 @@
+# Phase A: phone and tablet (iOS and Android)
+Goal: ship Watchy on iOS and Android with the approved Watchy App phone and tablet screens, without breaking the desktop builds.   Status: active
+
+Design: Watchy App Figma `cKEbDDUneo5Bfn8WY3g7x2`, page "Screens - Mobile" (`1:3`). Fonts and icons follow `../watchy/docs/design/foundations/fonts-and-icons.md` (Barlow Condensed + PT Sans, Phosphor Regular), which wins over the fonts and icons drawn in the App file. Sign-in follows `../watchy/docs/pi-auth-service.md` (v2, key.zuxi.me).
+
+Dependencies approved by Marcus (2026-11-28) for this phase: `phosphor_flutter`, `passkeys`, `flutter_secure_storage`, `flutter_web_auth_2`, `app_links`. Any other new package still needs his approval.
+
+Phone frames (Dark / Light): Home `29:1290` / `29:1474` · Game sheet `30:1304` / `30:1401` · Guide `20:334` / `20:422` · Settings `20:466` / `20:513` · Sign in `21:436` / `21:473` · Sign in waiting for browser `37:140` · Player landscape `21:500` · Approve TV sign-in `38:1610`.
+Tablet frames: Home `33:1635` · Game sheet `33:2004` · Guide `22:692` · Settings `33:2491` · Sign in `23:2070`. Splash page `34:124`.
+
+## A1 · Add iOS and Android targets
+Status: review   Depends: —   Session: cloud-1   Linear: POO-36
+Accept: `mac/ios` and `mac/android` exist (bundle id `me.watchy.app`, display name "Watchy", iOS 15+, Android minSdk 24, INTERNET permission); updater is off on iOS and Android; Auto stream format picks fMP4 on iOS and Android; desktop runners and release assets unchanged; CI builds an Android debug APK and an unsigned iOS build on PRs; `flutter analyze` and `flutter test` pass.
+| ID | Agent | Files | Status |
+| A1.1 | platform-engineer | `mac/ios/**`, `mac/android/**`, `.github/workflows/app.yml`, `.gitignore` | done |
+| A1.2 | logic-builder | `mac/lib/updater.dart`, `mac/lib/streams.dart`, `mac/test/streams_test.dart` | done |
+
+## A2 · Fonts, icons and type roles
+Status: todo   Depends: —   Session: —
+Accept: Barlow Condensed SemiBold and PT Sans Regular/Bold bundled (OFL texts in `docs/fonts/`), DM Sans and IBM Plex removed; type roles (`display` … `code`) with Desktop and Phone size sets; every Material icon replaced by `phosphor_flutter` Regular per the concept table; desktop goldens re-rendered.
+
+## A3 · Ice colours and light/dark/system theme
+Status: todo   Depends: A2   Session: —
+Accept: palette from `../watchy/tokens/watchy.tokens.json` (Ice Dark and Light); theme follows Settings → Appearance (System, Light, Dark), persisted; brand strips stay dark in both.
+
+## A4 · Phone and tablet shell, Settings
+Status: todo   Depends: A3   Session: —
+Accept: width-based layout (phone < 600, tablet 600–1100, desktop above); bottom nav Home / Guide / Settings on phone and tablet; Settings screen per `20:466` and `33:2491` (Appearance, Playback, Account); desktop header unchanged.
+
+## A5 · Phone and tablet Home and game sheet
+Status: todo   Depends: A4   Session: —
+Accept: hero carousel, Live now and Up next rails, a team rail, game sheet with broadcast list per `29:1290`, `30:1304`, `33:1635`, `33:2004`.
+Open question for Marcus: where the team rail's team comes from (a favourite team setting, or the most-watched team).
+
+## A6 · Phone and tablet Guide
+Status: todo   Depends: A4   Session: —
+Accept: guide per `20:334` and `22:692`: sticky channel column, sideways time scroll, now-line, tap to watch.
+
+## A7 · Phone player
+Status: todo   Depends: A4   Session: —
+Accept: landscape player per `21:500`: tap toggles controls, back, pause, ±10 s, live edge, broadcast chips; no hover-only controls on touch. Cast and PiP buttons only if Marcus approves the extra dependencies.
+
+## A8 · Sign-in v2 on every platform (POO-23)
+Status: backlog   Depends: A3; watchy PR 9 deployed; Apple Team ID and Android release cert   Session: —
+Accept: Split sign-in per `21:436` / `23:2070` and the waiting screen `37:140`. On iOS and Android the passkey button uses native passkeys (Face ID / fingerprint) through `/api/passkey/native/*` (contract section "Native passkeys in the phone app", watchy PR 9), with the PKCE browser handoff as the fallback and on desktop; adding a passkey from the app uses `/api/passkey/native/register/*`. iOS needs the `webcredentials:key.zuxi.me` Associated Domains entitlement; Android needs its package and release cert in assetlinks. Password fallback signs in with `device`; device token in the OS secure store, no saved password; `refresh` on launch and on stream 401/403/404; sign out calls `/api/signout`.
+
+## A9 · Approve TV sign-in from the phone
+Status: backlog   Depends: A8; Apple Team ID and Android release certificate   Session: —
+Accept: `https://key.zuxi.me/link` opens the app (Associated Domains, verified app link); approve screen per `38:1610`.
+
+## A10 · Signed phone releases
+Status: backlog   Depends: A1; signing material from Marcus   Session: —
+Accept: release workflow builds a signed Android APK/AAB and an iOS build for TestFlight from repository secrets (names only in the workflow).
