@@ -33,16 +33,16 @@ install) or an **Enterprise** profile. An App Store profile does not work.
 
 1. **Devices:** developer.apple.com → Certificates, IDs & Profiles → Devices → add each
    iPhone/iPad by UDID (Finder shows it when you click the serial number of a connected phone).
-2. **App ID:** Identifiers → `+` → App IDs → App → bundle ID `me.watchy.app` (explicit).
+2. **App ID:** Identifiers → `+` → App IDs → App → bundle ID `tech.fenna.watchy` (explicit).
    Turn on **Associated Domains** here (sign-in v2 uses `webcredentials:key.zuxi.me` for Face ID
    passkeys; `ios/Runner/Runner.entitlements`) and regenerate the profile, or the signed IPA build
-   fails. The key service needs `APPLE_APP_IDS=<TEAMID>.<bundle id>` so key.zuxi.me lists the app.
+   fails. The key service needs `APPLE_APP_IDS=<TEAMID>.tech.fenna.watchy` so key.zuxi.me lists the app.
 3. **Certificate:** Certificates → `+` → **Apple Distribution**, upload a CSR from Keychain
    Access (Certificate Assistant → Request a Certificate From a Certificate Authority), download
    and open it. In Keychain Access → My Certificates, right-click "Apple Distribution: …" →
    Export → `.p12` with a password. Export from Keychain Access: a `.p12` made with OpenSSL 3
    defaults may not import on the macOS runner.
-4. **Profile:** Profiles → `+` → **Ad Hoc** → App ID `me.watchy.app` → the certificate → the
+4. **Profile:** Profiles → `+` → **Ad Hoc** → App ID `tech.fenna.watchy` → the certificate → the
    devices → download `.mobileprovision`. Adding a device later means regenerating the profile,
    updating the secret and running a new release.
 
