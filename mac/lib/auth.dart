@@ -62,7 +62,14 @@ String devicePlatform() {
 }
 
 /// Phones use the OS passkey sheet (Face ID, fingerprint); everything else uses the browser handoff.
-bool nativePasskeys() => !kIsWeb && (Platform.isIOS || Platform.isAndroid);
+/// iOS passkeys need iOS 16 (the app still installs on iOS 15, which uses the browser).
+bool nativePasskeys() {
+  if (kIsWeb) return false;
+  if (Platform.isAndroid) return true;
+  if (!Platform.isIOS) return false;
+  final major = int.tryParse(RegExp(r'(\d+)').firstMatch(Platform.operatingSystemVersion)?[1] ?? '');
+  return major != null && major >= 16;
+}
 
 String deviceName() {
   const names = {'ios': 'iPhone', 'android': 'Android phone', 'macos': 'Mac', 'windows': 'Windows PC', 'linux': 'Linux PC'};
