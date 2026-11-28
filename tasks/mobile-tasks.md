@@ -16,8 +16,9 @@ Accept: `mac/ios` and `mac/android` exist (bundle id `me.watchy.app`, display na
 | A1.2 | logic-builder | `mac/lib/updater.dart`, `mac/lib/streams.dart`, `mac/test/streams_test.dart` | done |
 
 ## A2 · Fonts, icons and type roles
-Status: todo   Depends: —   Session: —
+Status: review   Depends: —   Session: cloud-1
 Accept: Barlow Condensed SemiBold and PT Sans Regular/Bold bundled (OFL texts in `docs/fonts/`), DM Sans and IBM Plex removed; type roles (`display` … `code`) with Desktop and Phone size sets; every Material icon replaced by `phosphor_flutter` Regular per the concept table; desktop goldens re-rendered.
+Note: phosphor_flutter 2.1.0 (latest) doesn't compile on Flutter 3.50 (`IconData` is now a final class), so the Phosphor Regular font is bundled and mapped in `mac/lib/icons.dart` instead; no new dependency.
 
 ## A3 · Ice colours and light/dark/system theme
 Status: todo   Depends: A2   Session: —
