@@ -1,7 +1,9 @@
 # nfpm config for the native Linux packages (.deb, .rpm, pacman). Run by build_linux_packages.sh,
 # which fills in WATCHY_VERSION and the per-format wrappers in build/pkg/.
 # Everything linuxdeploy bundled for the AppImage (libmpv, ffmpeg, ...) ships in /opt/watchy/deps,
-# so one build works on every distro version; only core system libraries are dependencies.
+# so one build works on every distro version; only the system libraries the AppImage also
+# leaves to the host (GTK, GL/EGL/GBM, ALSA, JACK, libusb) are dependencies. CI's linux-packages
+# job fails if any library is left unresolved after install.
 name: watchy
 arch: amd64
 platform: linux
@@ -42,8 +44,8 @@ contents:
 
 overrides:
   deb:
-    depends: ["libgtk-3-0 | libgtk-3-0t64", libgl1]
+    depends: ["libgtk-3-0 | libgtk-3-0t64", libgl1, libegl1, libgbm1, "libasound2 | libasound2t64", "libjack-jackd2-0 | libjack0", libusb-1.0-0]
   rpm:
     depends: [gtk3, libglvnd-glx]
   archlinux:
-    depends: [gtk3, libglvnd]
+    depends: [gtk3, libglvnd, alsa-lib, jack, libusb]
