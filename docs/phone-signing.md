@@ -36,7 +36,7 @@ install) or an **Enterprise** profile. An App Store profile does not work.
 2. **App ID:** Identifiers → `+` → App IDs → App → bundle ID `me.watchy.app` (explicit).
    Turn on **Associated Domains** here (sign-in v2 uses `webcredentials:key.zuxi.me` for Face ID
    passkeys; `ios/Runner/Runner.entitlements`) and regenerate the profile, or the signed IPA build
-   fails. The key service needs `APPLE_APP_IDS=<TEAMID>.me.watchy.app` so key.zuxi.me lists the app.
+   fails. The key service needs `APPLE_APP_IDS=<TEAMID>.<bundle id>` so key.zuxi.me lists the app.
 3. **Certificate:** Certificates → `+` → **Apple Distribution**, upload a CSR from Keychain
    Access (Certificate Assistant → Request a Certificate From a Certificate Authority), download
    and open it. In Keychain Access → My Certificates, right-click "Apple Distribution: …" →

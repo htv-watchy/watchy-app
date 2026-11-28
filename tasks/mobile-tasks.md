@@ -55,8 +55,9 @@ Note: the player is a pushed route, so it doesn't need the A4 shell. Touch layou
 | A7.2 | main agent | `mac/test/player_controls_test.dart` | done |
 
 ## A8 · Sign-in v2 on every platform (POO-23)
-Status: backlog   Depends: A3; watchy PR 9 deployed; Apple Team ID and Android release cert   Session: —
+Status: done   Depends: A3; watchy PR 9 deployed; Apple Team ID and Android release cert   Session: cloud-1   Linear: POO-23
 Accept: Split sign-in per `21:436` / `23:2070` and the waiting screen `37:140`. On iOS and Android the passkey button uses native passkeys (Face ID / fingerprint) through `/api/passkey/native/*` (contract section "Native passkeys in the phone app", watchy PR 9), with the PKCE browser handoff as the fallback and on desktop; adding a passkey from the app uses `/api/passkey/native/register/*`. iOS needs the `webcredentials:key.zuxi.me` Associated Domains entitlement; Android needs its package and release cert in assetlinks. Password fallback signs in with `device`; device token in the OS secure store, no saved password; `refresh` on launch and on stream 401/403/404; sign out calls `/api/signout`.
+Note: the passkeys plugin needs macOS 13.5 (Mac minimum raised from 12.0) and iOS 16 (iOS 15 falls back to the browser). Manage account (Settings, phone and desktop) opens key.zuxi.me/account. Deps added with Marcus's approval: passkeys, flutter_secure_storage, flutter_web_auth_2 (web view stubbed on Linux/Windows), crypto, url_launcher.
 
 ## A9 · Approve TV sign-in from the phone
 Status: backlog   Depends: A8; Apple Team ID and Android release certificate   Session: —
