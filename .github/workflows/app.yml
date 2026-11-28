@@ -1,5 +1,12 @@
 # Builds the Watchy apps and, when run manually, publishes them as a GitHub release.
 #
+#   Mac (Apple Silicon, also runs on Intel): Watchy-<v>-macos.dmg, a universal binary
+#   Windows 10/11 x64: Watchy-<v>-windows-x64-setup.exe (+ portable .zip)
+#   Ubuntu/Debian: Watchy-<v>-linux-amd64.deb · Fedora: Watchy-<v>-linux-x86_64.rpm
+#   Arch: Watchy-<v>-linux-x86_64.pkg.tar.zst · any distro: Watchy-<v>-linux-x86_64.AppImage (+ .tar.gz)
+#   Every Linux package is installed and library-checked on Ubuntu 22.04/24.04, Fedora and Arch first.
+#   These names are a release contract with mac/lib/updater.dart: never rename them.
+#
 #   Pull requests: build everything (as version 0.0.0) to check nothing is broken,
 #   including debug Android/iOS builds (unsigned, workflow artifacts only, never released).
 #   Actions tab -> "Desktop apps" -> Run workflow (version, e.g. 2.0.0): build and publish
@@ -47,7 +54,7 @@ env:
 
 jobs:
   macos:
-    name: macOS (.dmg)
+    name: macOS Apple Silicon + Intel (.dmg)
     timeout-minutes: 60
     runs-on: macos-latest
     steps:
@@ -67,6 +74,10 @@ jobs:
         run: |
           flutter test
           ./build_dmg.sh "$VERSION"
+          # Apple Silicon must run natively, not through Rosetta.
+          archs=$(lipo -archs build/macos/Build/Products/Release/Watchy.app/Contents/MacOS/Watchy)
+          echo "Watchy.app architectures: $archs" | tee -a "$GITHUB_STEP_SUMMARY"
+          case " $archs " in *" arm64 "*) ;; *) echo "::error::Watchy.app has no arm64 code ($archs)"; exit 1 ;; esac
           mkdir -p ../dist && cp dist/*.dmg ../dist/
       - uses: actions/upload-artifact@v4
         with:
@@ -74,7 +85,7 @@ jobs:
           path: dist/*
 
   windows:
-    name: Windows (installer + zip)
+    name: Windows 11 x64 (installer + zip)
     timeout-minutes: 45
     runs-on: windows-latest
     defaults:
@@ -111,7 +122,7 @@ jobs:
           path: dist/*
 
   linux:
-    name: Linux (AppImage + tar.gz)
+    name: Linux (deb, rpm, pacman, AppImage)
     timeout-minutes: 45
     # Built on the oldest supported Ubuntu so the AppImage runs on newer distros too
     # (Ubuntu 22.04+, Debian 12+, Fedora, Arch, ...).
@@ -126,17 +137,70 @@ jobs:
         with:
           channel: stable
           cache: true
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - name: nfpm
+        # Pinned; the Go checksum database verifies the module.
+        run: |
+          go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.49.0
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - name: Build
         working-directory: mac
         run: |
           flutter test
           flutter build linux --release --build-name="$VERSION" --dart-define=APP_VERSION="$VERSION"
           packaging/build_appimage.sh "$VERSION"
+          packaging/build_linux_packages.sh "$VERSION"
           mkdir -p ../dist && cp dist/* ../dist/
       - uses: actions/upload-artifact@v4
         with:
           name: linux
           path: dist/*
+
+  # Installs each native package on the distros it is for and checks that the app and every
+  # bundled library resolve (ldd), so a missing system library fails here, not on a user's PC.
+  linux-packages:
+    name: Linux install check (${{ matrix.image }})
+    needs: linux
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: "ubuntu:22.04", kind: deb }
+          - { image: "ubuntu:24.04", kind: deb }
+          - { image: "fedora:latest", kind: rpm }
+          - { image: "archlinux:latest", kind: pacman }
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux
+          path: dist
+      - name: Install
+        shell: sh
+        run: |
+          set -eu
+          case "${{ matrix.kind }}" in
+            deb) apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q ./dist/*-linux-amd64.deb ;;
+            rpm) dnf install -y -q findutils ./dist/*-linux-x86_64.rpm ;;
+            pacman) pacman -Syu --noconfirm --needed findutils && pacman -U --noconfirm ./dist/*-linux-x86_64.pkg.tar.zst ;;
+          esac
+      - name: Check
+        shell: sh
+        run: |
+          set -eu
+          grep -qx 'export WATCHY_PACKAGE=${{ matrix.kind }}' /usr/bin/watchy || { echo "::error::wrapper does not set WATCHY_PACKAGE=${{ matrix.kind }}"; cat /usr/bin/watchy; exit 1; }
+          test -f /usr/share/applications/watchy.desktop
+          export LD_LIBRARY_PATH=/opt/watchy/deps:/opt/watchy/lib
+          missing=$( { echo /opt/watchy/watchy; find /opt/watchy -name '*.so*' -type f; } | while read -r f; do
+            ldd "$f" | grep 'not found' | sed "s|^|$f: |" || true
+          done)
+          if [ -n "$missing" ]; then echo "::error::missing libraries"; echo "$missing"; exit 1; fi
+          echo "All libraries resolve on ${{ matrix.image }}."
 
   # Phone builds. Pull requests: debug and unsigned, uploaded as workflow artifacts only
   # (android-debug, ios-unsigned), never released. Manual runs with the signing secrets: signed
@@ -286,8 +350,9 @@ jobs:
     # Waits for the phone jobs but never depends on them: the desktop builds alone decide.
     if: >-
       always() && github.event_name == 'workflow_dispatch' &&
-      needs.macos.result == 'success' && needs.windows.result == 'success' && needs.linux.result == 'success'
-    needs: [macos, windows, linux, android, ios]
+      needs.macos.result == 'success' && needs.windows.result == 'success' && needs.linux.result == 'success' &&
+      needs.linux-packages.result == 'success'
+    needs: [macos, windows, linux, linux-packages, android, ios]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -318,9 +383,12 @@ jobs:
             echo
             echo "| Device | Download |"
             echo "|---|---|"
-            echo "| Mac | \`Watchy-$VERSION-macos.dmg\` |"
-            echo "| Windows | \`Watchy-$VERSION-windows-x64-setup.exe\` (or the portable .zip) |"
-            echo "| Linux | \`Watchy-$VERSION-linux-x86_64.AppImage\` (or the .tar.gz) |"
+            echo "| Mac (Apple Silicon and Intel) | \`Watchy-$VERSION-macos.dmg\` |"
+            echo "| Windows 10/11 (x64) | \`Watchy-$VERSION-windows-x64-setup.exe\` (or the portable .zip) |"
+            echo "| Ubuntu / Debian | \`Watchy-$VERSION-linux-amd64.deb\` (\`sudo apt install ./Watchy-$VERSION-linux-amd64.deb\`) |"
+            echo "| Fedora | \`Watchy-$VERSION-linux-x86_64.rpm\` (\`sudo dnf install ./Watchy-$VERSION-linux-x86_64.rpm\`) |"
+            echo "| Arch | \`Watchy-$VERSION-linux-x86_64.pkg.tar.zst\` (\`sudo pacman -U Watchy-$VERSION-linux-x86_64.pkg.tar.zst\`) |"
+            echo "| Any Linux | \`Watchy-$VERSION-linux-x86_64.AppImage\` (or the .tar.gz) |"
             if [ -f "dist/Watchy-$VERSION-android.apk" ]; then
               echo "| Android | \`Watchy-$VERSION-android.apk\` |"
             fi

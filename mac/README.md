@@ -4,8 +4,8 @@ Desktop version of the Watchy TV apps: **Home** (one row per live game, click a 
 play) and **Guide** (TV-guide grid). Users sign in with a Watchy account at the stream
 server's `/auth/key` endpoint, which returns the stream key; nothing secret is built in.
 Video plays through `media_kit` (libmpv) on all three platforms. Installs from the
-DMG, the Windows installer and the AppImage update themselves from the latest GitHub release
-(`lib/updater.dart`).
+DMG, the Windows installer, the AppImage and the .deb/.rpm/pacman packages update themselves
+from the latest GitHub release (`lib/updater.dart`; packages ask for the admin password via pkexec).
 
 Stream format (gear icon → Playback): Auto (default) / fMP4 / MPEG-TS. Auto starts with
 fMP4, since libmpv plays it on all three platforms, and falls back to MPEG-TS once if a
@@ -16,13 +16,14 @@ at the bottom switches between feeds of the same game.
 
 ## Build
 
-Releases are built by GitHub Actions (`.github/workflows/app.yml`): DMG, Windows
-installer + portable zip, Linux AppImage + tar.gz. Locally, on each platform:
+Releases are built by GitHub Actions (`.github/workflows/app.yml`): universal DMG (Apple
+Silicon + Intel), Windows x64 installer + portable zip, Linux .deb (Ubuntu/Debian), .rpm
+(Fedora), .pkg.tar.zst (Arch), AppImage + tar.gz. Locally, on each platform:
 
 ```bash
 flutter build macos   --release --dart-define=APP_VERSION=2.0.0   # or: ./build_dmg.sh 2.0.0
 flutter build windows --release --dart-define=APP_VERSION=2.0.0   # installer: packaging/installer.iss
-flutter build linux   --release --dart-define=APP_VERSION=2.0.0   # AppImage: packaging/build_appimage.sh 2.0.0
+flutter build linux   --release --dart-define=APP_VERSION=2.0.0   # AppImage: packaging/build_appimage.sh 2.0.0, then packaging/build_linux_packages.sh 2.0.0
 ```
 
 The DMG is Developer ID-signed and notarized when the `MACOS_*` / `APPLE_*` secrets are

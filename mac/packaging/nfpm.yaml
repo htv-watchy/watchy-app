@@ -1,0 +1,49 @@
+# nfpm config for the native Linux packages (.deb, .rpm, pacman). Run by build_linux_packages.sh,
+# which fills in WATCHY_VERSION and the per-format wrappers in build/pkg/.
+# Everything linuxdeploy bundled for the AppImage (libmpv, ffmpeg, ...) ships in /opt/watchy/deps,
+# so one build works on every distro version; only core system libraries are dependencies.
+name: watchy
+arch: amd64
+platform: linux
+version: ${WATCHY_VERSION}
+release: 1
+section: video
+priority: optional
+maintainer: Watchy <watchy@users.noreply.github.com>
+description: Watch live games.
+vendor: Watchy
+homepage: https://github.com/htv-watchy/watchy-app
+license: Proprietary
+
+contents:
+  - src: build/AppDir/usr/bin/
+    dst: /opt/watchy
+    type: tree
+  - src: build/AppDir/usr/lib/
+    dst: /opt/watchy/deps
+    type: tree
+  - src: packaging/watchy.desktop
+    dst: /usr/share/applications/watchy.desktop
+  - src: macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_256.png
+    dst: /usr/share/icons/hicolor/256x256/apps/watchy.png
+  # The launcher tells the app which package tool updates it (see lib/updater.dart).
+  - src: build/pkg/watchy-deb
+    dst: /usr/bin/watchy
+    packager: deb
+    file_info: {mode: 0755}
+  - src: build/pkg/watchy-rpm
+    dst: /usr/bin/watchy
+    packager: rpm
+    file_info: {mode: 0755}
+  - src: build/pkg/watchy-pacman
+    dst: /usr/bin/watchy
+    packager: archlinux
+    file_info: {mode: 0755}
+
+overrides:
+  deb:
+    depends: ["libgtk-3-0 | libgtk-3-0t64", libgl1]
+  rpm:
+    depends: [gtk3, libglvnd-glx]
+  archlinux:
+    depends: [gtk3, libglvnd]

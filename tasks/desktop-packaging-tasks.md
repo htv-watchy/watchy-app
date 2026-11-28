@@ -10,9 +10,9 @@ Formats picked:
 - Package installs update through the system package tool behind `pkexec` (the wrapper sets `WATCHY_PACKAGE=deb|rpm|pacman`).
 
 ## B1 · Native Linux packages, checked per-distro, updater aware
-Status: in-progress   Depends: —   Session: cloud-1
+Status: review   Depends: —   Session: cloud-1
 Accept: a manual release attaches the .deb, .rpm and .pkg.tar.zst next to the AppImage; CI installs each package in Ubuntu 22.04/24.04, Fedora and Arch containers and finds no missing library; the macOS job proves arm64 is in the binary; existing asset names unchanged; updater picks `-linux-amd64.deb` / `-linux-x86_64.rpm` / `-linux-x86_64.pkg.tar.zst` for package installs and installs them via pkexec; `flutter analyze` and `flutter test` pass.
 | ID | Agent | Files | Status |
-| B1.1 | platform-engineer | `mac/packaging/build_linux_packages.sh`, `mac/packaging/nfpm.yaml`, `mac/packaging/watchy-wrapper.sh`, `.github/workflows/app.yml` | todo |
-| B1.2 | logic-builder | `mac/lib/updater.dart` | todo |
-| B1.3 | test-writer | `mac/test/updater_test.dart` | todo |
+| B1.1 | platform-engineer | `mac/packaging/build_linux_packages.sh`, `mac/packaging/nfpm.yaml`, `.github/workflows/app.yml` | done |
+| B1.2 | logic-builder | `mac/lib/updater.dart` | done |
+| B1.3 | test-writer | `mac/test/updater_test.dart` | done |
