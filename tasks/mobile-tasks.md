@@ -30,7 +30,7 @@ Note: "brand strips" = matchup/hero artwork tiles; with the token rule "video UI
 | A3.3 | main agent | `mac/test/theme_test.dart`, `mac/test/goldens/*` | done |
 
 ## A4 · Phone and tablet shell, Settings
-Status: review   Depends: A3   Session: cloud-1   Linear: POO-43
+Status: done   Depends: A3   Session: cloud-1   Linear: POO-43
 Accept: width-based layout (phone < 600, tablet 600–1100, desktop above); bottom nav Home / Guide / Settings on phone and tablet; Settings screen per `20:466` and `33:2491` (Appearance, Playback, Account); desktop header unchanged.
 Note: "Manage account" (in the Figma account row) waits for A8: opening the browser needs `url_launcher` or the A8 web-auth package. The account line reads "Signed in with a password" until A8 adds passkeys.
 | ID | Agent | Files | Status |
@@ -47,7 +47,7 @@ Status: todo   Depends: A4   Session: —
 Accept: guide per `20:334` and `22:692`: sticky channel column, sideways time scroll, now-line, tap to watch.
 
 ## A7 · Phone player
-Status: review   Depends: A4   Session: cloud-2   Linear: POO-46
+Status: done   Depends: A4   Session: cloud-2   Linear: POO-46
 Accept: landscape player per `21:500`: tap toggles controls, back, pause, ±10 s, live edge, broadcast chips; no hover-only controls on touch. Cast and PiP buttons only if Marcus approves the extra dependencies.
 Note: the player is a pushed route, so it doesn't need the A4 shell. Touch layout on iOS/Android (phones lock landscape, tablets don't); desktop player unchanged. The top-right options button opens the Stream format sheet. Cast and PiP left out (no approved dependency); screen wake lock is a follow-up (needs a dependency).
 | ID | Agent | Files | Status |
