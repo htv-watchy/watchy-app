@@ -170,8 +170,20 @@ static void my_application_activate(GApplication* application) {
   gtk_window_set_title(window, "Watchy");
   gtk_window_set_icon_name(window, APPLICATION_ID);
 
-  // The approved desktop frames are 1280x800; below 600 wide the phone layout takes over.
-  gtk_window_set_default_size(window, 1280, 800);
+  // Opens 16:9 at 1280x720 (the desktop layout needs more than 1100 wide), centred,
+  // and never larger than the monitor's work area. Below 600 wide the phone layout takes over.
+  gint width = 1280, height = 720;
+  GdkDisplay* display = gtk_widget_get_display(GTK_WIDGET(window));
+  GdkMonitor* monitor = display != nullptr ? gdk_display_get_primary_monitor(display) : nullptr;
+  if (monitor == nullptr && display != nullptr) monitor = gdk_display_get_monitor(display, 0);
+  if (monitor != nullptr) {
+    GdkRectangle work;
+    gdk_monitor_get_workarea(monitor, &work);
+    width = MIN(width, work.width);
+    height = MIN(height, work.height - 48);  // room for the header bar
+  }
+  gtk_window_set_default_size(window, width, height);
+  gtk_window_set_position(window, GTK_WIN_POS_CENTER);
   GdkGeometry hints = {};
   hints.min_width = 400;
   hints.min_height = 560;

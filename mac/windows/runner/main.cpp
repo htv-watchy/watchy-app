@@ -55,10 +55,11 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
 
   project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
 
-  // Opens at the Figma desktop frame size (1280x800). Below 720x540 the
-  // layout has no room; 1100 wide or less the app uses its tablet layout.
+  // Opens 16:9 at 1280x720 (fitted to the work area and centred) unless a saved
+  // placement exists. Below 720x540 the layout has no room; 1100 wide or less
+  // the app uses its tablet layout.
   FlutterWindow window(project);
-  if (!window.Create(L"Watchy", Win32Window::Size(1280, 800),
+  if (!window.Create(L"Watchy", Win32Window::Size(1280, 720),
                      Win32Window::Size(720, 540))) {
     return EXIT_FAILURE;
   }
