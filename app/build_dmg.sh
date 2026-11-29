@@ -14,7 +14,7 @@ VERSION=${1:-0.0.0}
 RUNNER_TEMP=${RUNNER_TEMP:-$(mktemp -d)}
 
 flutter pub get
-flutter build macos --release --build-name="$VERSION" --dart-define=APP_VERSION="$VERSION"
+flutter build macos --release --build-name="$VERSION" --dart-define-from-file=defines.json --dart-define=APP_VERSION="$VERSION"
 
 APP=build/macos/Build/Products/Release/Watchy.app
 ENTITLEMENTS=macos/Runner/Release.entitlements
