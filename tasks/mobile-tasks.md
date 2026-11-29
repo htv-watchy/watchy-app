@@ -1,4 +1,6 @@
 # Phase A: phone and tablet (iOS and Android)
+
+> Nov 29: the Android/iOS runners, phone signing and phone releases moved to htv-watchy/watchy-mobile. Dart work for phones still lands here (mac/lib); runner, signing and release work goes to watchy-mobile.
 Goal: ship Watchy on iOS and Android with the approved Watchy App phone and tablet screens, without breaking the desktop builds.   Status: active
 
 Design: Watchy App Figma `cKEbDDUneo5Bfn8WY3g7x2`, page "Screens - Mobile" (`1:3`). Fonts and icons follow `../watchy/docs/design/foundations/fonts-and-icons.md` (Barlow Condensed + PT Sans, Phosphor Regular), which wins over the fonts and icons drawn in the App file. Sign-in follows `../watchy/docs/pi-auth-service.md` (v2, key.zuxi.me).

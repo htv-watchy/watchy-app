@@ -10,7 +10,7 @@
 - Figma fields: research → ui-researcher · frames/prototype → canvas-designer · layout → ui-layout-engineer · type → type-designer · color → color-designer · a11y notes → a11y-designer · review notes → design-reviewer · Code Connect → app-bridge
 
 ## Integrations
-- Auth contract: `../watchy/docs/pi-auth-service.md` (summary in `docs/app-map.md` → Data flow). Updates: GitHub releases/latest of `htv-watchy/watchy-app`.
+- Auth contract: `../watchy/docs/pi-auth-service.md` (summary in `docs/app-map.md` → Data flow). Updates: GitHub releases/latest of `htv-watchy/watchy-app` (desktop) and `htv-watchy/watchy-mobile` (phones, `UPDATE_REPO` in its `defines.json`).
 - Plans: `docs/integrations/<provider>-plan.md` (template `.claude/templates/integration-plan.md`; must be APPROVED before any integration work)
 
 ## Layers
@@ -40,6 +40,8 @@ Stack rules live in `.claude/LAYERS.md`; add overrides here in the same table fo
 ## Hard rules
 - Never build a stream key into the app; never log the secret (`channelKey()`, `<url>`).
 - Updater release asset names (`-setup.exe`, `.dmg`, `-x86_64.AppImage`) stay stable.
+- Fonts and art go through `assetPrefix` (`lib/bundle.dart`): never write a bare `'assets/...'` path or font family, or the phone app (watchy-mobile, where this is a package) loses it.
+- Android/iOS runner changes (`AndroidManifest.xml`, `Info.plist`, entitlements, `MainActivity`) belong in `../watchy-mobile`: list them as a FOLLOW-UP.
 - Mobile-unsafe code (`dart:io` Process, `exit`, hover-only affordances) is gated by platform.
 - Never commit signing material (`.p12`, `.p8`, keystores, provisioning profiles, `key.properties`).
 - No new dependencies without the user's approval. Never edit sibling repos (`../watchy*`).
@@ -48,7 +50,7 @@ Stack rules live in `.claude/LAYERS.md`; add overrides here in the same table fo
 - Commits: agents   (agents = subagents commit their own files, no push · user = nobody but the user commits)
 - Format: Conventional Commits `<type>(<scope>): <summary>`; subagent trailer `Co-Authored-By: Claude <agent-name> <noreply@anthropic.com>`
 - Branches: `<type>/<task-id>-<slug>`, created by the main agent only
-- Scopes: `app`, `player`, `guide`, `home`, `updater`, `macos`, `windows`, `linux`, `ios`, `android`, `ci`, `deps`
+- Scopes: `app`, `player`, `guide`, `home`, `updater`, `macos`, `windows`, `linux`, `mobile`, `ci`, `deps`
 
 ## Behavior rules format
 | ID | Rule | Edge cases | Status |

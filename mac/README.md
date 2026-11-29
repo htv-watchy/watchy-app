@@ -1,4 +1,9 @@
-# Watchy desktop (Flutter): macOS, Windows, Linux
+# Watchy (Flutter): the shared app, desktop runners
+
+The phone and tablet app (Android, iOS) is built from this package by
+[watchy-mobile](https://github.com/htv-watchy/watchy-mobile), which holds the phone runners and
+releases. Fonts and art are looked up through `lib/bundle.dart`, so they resolve both here and
+when this package is a dependency.
 
 Desktop version of the Watchy TV apps: **Home** (one row per live game, click a stream to
 play) and **Guide** (TV-guide grid). Users sign in with a Watchy account at the stream

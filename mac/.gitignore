@@ -51,3 +51,7 @@ secrets.properties
 *.dmg
 dist/
 test/failures/
+
+# The Android and iOS runners live in htv-watchy/watchy-mobile
+/android/
+/ios/
