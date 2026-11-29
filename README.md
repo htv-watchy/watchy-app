@@ -5,11 +5,11 @@ TV-style guide, in dark or light. Part of [Watchy](https://github.com/htv-watchy
 **[htv.zuxi.me](https://htv.zuxi.me)**
 
 <p align="center">
-  <img src="mac/test/goldens/home.png" alt="Watchy on a computer: Home with a live game and its broadcasts" width="720">
+  <img src="app/test/goldens/home.png" alt="Watchy on a computer: Home with a live game and its broadcasts" width="720">
 </p>
 <p align="center">
-  <img src="mac/test/goldens/guide.png" alt="The TV-style guide" width="360">
-  <img src="mac/test/goldens/home_light.png" alt="Home in the light theme" width="360">
+  <img src="app/test/goldens/guide.png" alt="The TV-style guide" width="360">
+  <img src="app/test/goldens/home_light.png" alt="Home in the light theme" width="360">
 </p>
 
 ## Download
@@ -29,13 +29,13 @@ Watchy for one. For phones and tablets, see [watchy-mobile](https://github.com/h
 
 ## How this repo is laid out
 
-The Flutter project is in [mac/](mac/README.md) (package `watchy_mac`): every screen, the
+The Flutter project is in [app/](app/README.md) (package `watchy_mac`): every screen, the
 player, sign-in and the updater, for desktop and phones alike, plus the macOS, Windows and
 Linux runners and installers.
 
 The phone and tablet app lives in **[watchy-mobile](https://github.com/htv-watchy/watchy-mobile)**:
 the Android and iOS runners, phone signing, the APK / Ad Hoc IPA / Play AAB builds and the phone
-release. It uses `mac/` as a Flutter package, so a change to a screen is made here and reaches
+release. It uses `app/` as a Flutter package, so a change to a screen is made here and reaches
 the phones with the next watchy-mobile release. Pull requests here also build the phone app
 against the branch (job `phone-check`).
 
@@ -47,9 +47,9 @@ Releases:
   carries a copy of the latest phone APK and IPA for phones on 2.6.0 or older, which still
   check this repo.
 
-`mac/assets/public` is a symlink to `public/`, the shared team, provider and matchup art
+`app/assets/public` is a symlink to `public/`, the shared team, provider and matchup art
 (also in watchy-web and watchy-tv). `tests/fixtures/` holds the sample playlist and guide
-used by `mac/test`.
+used by `app/test`.
 
 ## Design
 - Figma: [Watchy App](https://www.figma.com/design/cKEbDDUneo5Bfn8WY3g7x2/Watchy-App)

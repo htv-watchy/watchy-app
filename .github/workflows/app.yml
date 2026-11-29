@@ -5,10 +5,10 @@
 #   Ubuntu/Debian: Watchy-<v>-linux-amd64.deb · Fedora: Watchy-<v>-linux-x86_64.rpm
 #   Arch: Watchy-<v>-linux-x86_64.pkg.tar.zst · any distro: Watchy-<v>-linux-x86_64.AppImage (+ .tar.gz)
 #   Every Linux package is installed and library-checked on Ubuntu 22.04/24.04, Fedora and Arch first.
-#   These names are a release contract with mac/lib/updater.dart: never rename them.
+#   These names are a release contract with app/lib/updater.dart: never rename them.
 #
 #   Pull requests: build everything (as version 0.0.0) to check nothing is broken, plus a debug
-#   build of the phone app (htv-watchy/watchy-mobile) against this branch's mac/ package.
+#   build of the phone app (htv-watchy/watchy-mobile) against this branch's app/ package.
 #   Actions tab -> "Desktop apps" -> Run workflow (version, e.g. 2.0.0): build and publish
 #   release v<version> with all installers attached. Installed desktop apps update themselves
 #   from the latest release.
@@ -58,7 +58,7 @@ jobs:
           channel: stable
           cache: true
       - name: Build, sign and notarize
-        working-directory: mac
+        working-directory: app
         env:
           MACOS_CERT_P12_BASE64: ${{ secrets.MACOS_CERT_P12_BASE64 }}
           MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
@@ -92,15 +92,15 @@ jobs:
           channel: stable
           cache: true
       - name: Artwork
-        # mac/assets/public is a symlink to public/, which Windows checkouts turn into a text file.
+        # app/assets/public is a symlink to public/, which Windows checkouts turn into a text file.
         run: |
-          Remove-Item -Force mac/assets/public
-          Copy-Item -Recurse public mac/assets/public
+          Remove-Item -Force app/assets/public
+          Copy-Item -Recurse public app/assets/public
       - name: Test
-        working-directory: mac
+        working-directory: app
         run: flutter test
       - name: Build
-        working-directory: mac
+        working-directory: app
         run: |
           flutter build windows --release --build-name="$env:VERSION" --dart-define=APP_VERSION="$env:VERSION"
           New-Item -ItemType Directory -Force dist | Out-Null
@@ -109,7 +109,7 @@ jobs:
         timeout-minutes: 5
         # The release build must start and stay up (Flutter engine, media_kit's libmpv, the window channel),
         # and a second launch must hand over to the first window and quit. The screenshot is a workflow artifact.
-        working-directory: mac
+        working-directory: app
         run: |
           $exe = (Resolve-Path build/windows/x64/runner/Release/Watchy.exe).Path
           $p = Start-Process $exe -PassThru
@@ -126,7 +126,7 @@ jobs:
           if ($p.HasExited) { throw "The running Watchy quit when launched again" }
           Stop-Process -Id $p.Id -Force
       - name: Installer
-        working-directory: mac
+        working-directory: app
         run: |
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; }
@@ -138,7 +138,7 @@ jobs:
         timeout-minutes: 15
         # Installs per user, then runs the installer again the way lib/updater.dart does (while Watchy runs),
         # and checks that it replaced the install in place before uninstalling.
-        working-directory: mac
+        working-directory: app
         run: |
           $setup = (Resolve-Path "dist/Watchy-$env:VERSION-windows-x64-setup.exe").Path
           $dir = "$env:LOCALAPPDATA\Programs\Watchy"
@@ -201,7 +201,7 @@ jobs:
           go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.49.0
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - name: Build
-        working-directory: mac
+        working-directory: app
         run: |
           flutter test
           flutter build linux --release --build-name="$VERSION" --dart-define=APP_VERSION="$VERSION"
@@ -258,7 +258,7 @@ jobs:
           if [ -n "$missing" ]; then echo "::error::missing libraries"; echo "$missing"; exit 1; fi
           echo "All libraries resolve on ${{ matrix.image }}."
 
-  # The phone app (htv-watchy/watchy-mobile) uses mac/ as its package: build it against this
+  # The phone app (htv-watchy/watchy-mobile) uses app/ as its package: build it against this
   # branch so a change here can't break the phones unnoticed. Debug APK only, never released.
   phone-check:
     name: Phone app builds with this branch
@@ -280,11 +280,11 @@ jobs:
         with:
           channel: stable
           cache: true
-      - name: Build watchy-mobile against this mac/
+      - name: Build watchy-mobile against this app/
         working-directory: mobile
         run: |
           if [ ! -f pubspec.yaml ]; then echo "::notice::watchy-mobile has no Flutter app on main yet: nothing to check."; exit 0; fi
-          printf 'dependency_overrides:\n  watchy_mac:\n    path: ../app/mac\n' > pubspec_overrides.yaml
+          printf 'dependency_overrides:\n  watchy_mac:\n    path: ../app/app\n' > pubspec_overrides.yaml
           flutter pub get
           flutter test --dart-define-from-file=defines.json
           flutter build apk --debug --dart-define-from-file=defines.json --dart-define=APP_VERSION="$VERSION"

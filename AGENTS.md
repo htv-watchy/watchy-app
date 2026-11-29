@@ -4,9 +4,9 @@
 - Figma file: [Watchy App](https://www.figma.com/design/cKEbDDUneo5Bfn8WY3g7x2/Watchy-App)
 - Shared Figma file (palette and shared tokens): [Watchy](https://www.figma.com/design/p5OUFkxEnG3T8aSXC7Gpf9/Watchy), in the main watchy repo
 - Figma file key: `cKEbDDUneo5Bfn8WY3g7x2`; working page node: `<node-id>` (fill in once the working page exists)
-- Palette source: class `C` in `mac/lib/ui.dart`
-- Theme file: `watchyTheme()`, `titleFont`/`bodyFont` and the `WatchyType` type roles (`context.type.<role>`) in `mac/lib/ui.dart`; icons `Ph.<concept>` in `mac/lib/icons.dart`
-- Code Connect targets: widgets in `mac/lib/ui.dart` and private row widgets in `home.dart` / `guide.dart`
+- Palette source: class `C` in `app/lib/ui.dart`
+- Theme file: `watchyTheme()`, `titleFont`/`bodyFont` and the `WatchyType` type roles (`context.type.<role>`) in `app/lib/ui.dart`; icons `Ph.<concept>` in `app/lib/icons.dart`
+- Code Connect targets: widgets in `app/lib/ui.dart` and private row widgets in `home.dart` / `guide.dart`
 - Figma fields: research → ui-researcher · frames/prototype → canvas-designer · layout → ui-layout-engineer · type → type-designer · color → color-designer · a11y notes → a11y-designer · review notes → design-reviewer · Code Connect → app-bridge
 
 ## Integrations
@@ -22,7 +22,7 @@ Stack rules live in `.claude/LAYERS.md`; add overrides here in the same table fo
 - Base branch: `main`
 - Levels, doubles and commands: `.claude/LAYERS.md` → QA
 
-## Commands (run from `mac/`; use `~/fvm/versions/stable/bin/flutter` if `flutter` is not on PATH)
+## Commands (run from `app/`; use `~/fvm/versions/stable/bin/flutter` if `flutter` is not on PATH)
 - Analyze: `flutter analyze`
 - Format: `dart format <files>`
 - Test: `flutter test` (narrow: `flutter test test/<file>_test.dart --reporter expanded`)
@@ -33,7 +33,7 @@ Stack rules live in `.claude/LAYERS.md`; add overrides here in the same table fo
 
 ## Project conventions
 - Map of files, patterns and platforms: `docs/app-map.md`.
-- Flat `mac/lib/`; `StatefulWidget` + `setState`; `Api` passed by constructor; `Navigator.push` only for the player.
+- Flat `app/lib/`; `StatefulWidget` + `setState`; `Api` passed by constructor; `Navigator.push` only for the player.
 - Keyboard focus nav via `Pressable` (FocusableActionDetector); player keys via `Focus.onKeyEvent`.
 - Terse style: type roles via `context.type` (no inline font sizes), Dart 3 records/patterns, relative imports in `lib/`, `package:watchy_mac/` in tests.
 

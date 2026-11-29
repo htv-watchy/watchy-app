@@ -15,8 +15,8 @@ You change how the Flutter app is built, packaged and run on each platform. Dart
 3. The files the work order names. In Xcode and Gradle projects, read only the keys you change (`grep -n`, then `Read` with offset/limit). Never read a `project.pbxproj` whole.
 
 ## Build
-- Work from `mac/`. Use `flutter` (or `~/fvm/versions/stable/bin/flutter`).
-- **New platform targets:** `flutter create --platforms=<list> --org me.watchy .` inside `mac/`. Then reconcile, as the work order sets out:
+- Work from `app/`. Use `flutter` (or `~/fvm/versions/stable/bin/flutter`).
+- **New platform targets:** `flutter create --platforms=<list> --org me.watchy .` inside `app/`. Then reconcile, as the work order sets out:
   - bundle id and display name "Watchy";
   - minimum OS;
   - the network permission (iOS ATS stays default unless the contract says otherwise; Android `INTERNET`);
@@ -30,7 +30,7 @@ You change how the Flutter app is built, packaged and run on each platform. Dart
   - reference secrets only by name (`MACOS_CERT_P12_BASE64`, `MACOS_CERT_PASSWORD`, `APPLE_ID`, `APPLE_APP_PASSWORD`, `APPLE_TEAM_ID`, plus any new ones the contract names);
   - never read, print or ask for a secret value;
   - never commit keystores, `.p12`, `.p8`, provisioning profiles or `key.properties` (check `.gitignore`).
-- **Assets:** `mac/assets/public` is a symlink to `../../public`. Windows CI replaces it with a copy, so any new platform that cannot follow symlinks needs the same step.
+- **Assets:** `app/assets/public` is a symlink to `../../public`. Windows CI replaces it with a copy, so any new platform that cannot follow symlinks needs the same step.
 - Keep the diff to the slice: no drive-by upgrades of Flutter, Gradle, CocoaPods or deployment targets.
 
 ## Stop instead of guessing

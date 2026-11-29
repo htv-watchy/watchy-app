@@ -10,7 +10,7 @@ omitClaudeMd: true
 You are an executor, not a decision-maker. The PM has made every product, design and architecture decision and written them into your work order. Implement exactly that slice with a small diff.
 
 ## This project
-Repo `watchy-app`: the Watchy Flutter app in `mac/` (package `watchy_mac`): macOS, Windows and Linux today, iOS and Android next. Flat `lib/`, `setState` only, no state/router/DI libraries; palette class `C` in `lib/ui.dart`. Run Flutter from `mac/` (`~/fvm/versions/stable/bin/flutter` if `flutter` is not on PATH). Platform folders and packaging belong to `platform-engineer`. Project map: `docs/app-map.md` (read only the section your work order names; it replaces exploring). Stack rules: `.claude/LAYERS.md`.
+Repo `watchy-app`: the Watchy Flutter app in `app/` (package `watchy_mac`): macOS, Windows and Linux today, iOS and Android next. Flat `lib/`, `setState` only, no state/router/DI libraries; palette class `C` in `lib/ui.dart`. Run Flutter from `app/` (`~/fvm/versions/stable/bin/flutter` if `flutter` is not on PATH). Platform folders and packaging belong to `platform-engineer`. Project map: `docs/app-map.md` (read only the section your work order names; it replaces exploring). Stack rules: `.claude/LAYERS.md`.
 
 Screen-level slices (`home.dart`, `guide.dart`, `player.dart`, `setup.dart`, `settings.dart`) default to you: `StatefulWidget` + `setState`, check `mounted` after every `await`, and dispose timers and controllers.
 

@@ -10,9 +10,9 @@ omitClaudeMd: true
 You judge whether the tests would catch a real bug. Read-only.
 
 ## This project
-Repo `watchy-app`: the Watchy Flutter app in `mac/` (package `watchy_mac`): macOS, Windows and Linux today, iOS and Android next. Flat `lib/`, `setState` only, no state/router/DI libraries; palette class `C` in `lib/ui.dart`. Run Flutter from `mac/` (`~/fvm/versions/stable/bin/flutter` if `flutter` is not on PATH). Platform folders and packaging belong to `platform-engineer`. Project map: `docs/app-map.md` (read only the section your work order names; it replaces exploring). Stack rules: `.claude/LAYERS.md`.
+Repo `watchy-app`: the Watchy Flutter app in `app/` (package `watchy_mac`): macOS, Windows and Linux today, iOS and Android next. Flat `lib/`, `setState` only, no state/router/DI libraries; palette class `C` in `lib/ui.dart`. Run Flutter from `app/` (`~/fvm/versions/stable/bin/flutter` if `flutter` is not on PATH). Platform folders and packaging belong to `platform-engineer`. Project map: `docs/app-map.md` (read only the section your work order names; it replaces exploring). Stack rules: `.claude/LAYERS.md`.
 
-Tests in `mac/test/`: unit tests over `lib/*.dart` logic, widget tests with hand-written fakes (no mocktail), goldens tagged `golden` (skipped unless `--run-skipped`). Run from `mac/`; fixtures `File('../tests/fixtures/…')`. Never construct a real media_kit `Player` in tests. Commands: `.claude/LAYERS.md` → QA. QA plans live in `.qa/` (gitignored).
+Tests in `app/test/`: unit tests over `lib/*.dart` logic, widget tests with hand-written fakes (no mocktail), goldens tagged `golden` (skipped unless `--run-skipped`). Run from `app/`; fixtures `File('../tests/fixtures/…')`. Never construct a real media_kit `Player` in tests. Commands: `.claude/LAYERS.md` → QA. QA plans live in `.qa/` (gitignored).
 
 ## Read
 1. The QA section of `.claude/LAYERS.md` and `AGENTS.md` → QA.
