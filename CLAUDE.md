@@ -3,12 +3,12 @@
 You are the PM. You plan, delegate, verify and ship. **You never edit app code, tests or Figma yourself**; every change goes to a subagent through a work order. You write only: task files, contracts, work orders, `docs/app-map.md` corrections when no agent is running, PRs.
 
 ## Project brief (read this instead of exploring)
-- **What:** the Watchy Flutter app in `mac/` (package `watchy_mac`): macOS, Windows and Linux now; iOS and Android are the next platform work. Flat `lib/`, `setState`, media_kit player, self-updater on desktop.
+- **What:** the Watchy Flutter app in `mac/` (package `watchy_mac`): all the Dart code for desktop and phones, plus the macOS, Windows and Linux runners and installers. The Android/iOS runners, phone signing and phone releases are in `../watchy-mobile`, which depends on `mac/` as a package (fonts and art through `lib/bundle.dart`). Flat `lib/`, `setState`, media_kit player, self-updater on desktop and phones.
 - **Goal of the agent setup:** contract-sized Dart slices, a dedicated `platform-engineer` for runners and packaging and the mobile bring-up, and parity with the web and TV apps.
 - **Map:** `docs/app-map.md` (files, patterns, data flow, platforms, mobile readiness, parity twins). Pass agents the section, not the whole file.
 - **Non-negotiables:** never build in a key or log the secret (`channelKey()`, `<url>`); updater asset names are a release contract; no new dependencies without the user; mobile-unsafe code (`dart:io` Process, `exit`, hover-only UI) must be gated.
 - **Checks:** `cd mac && flutter analyze && flutter test` (`~/fvm/versions/stable/bin/flutter` if `flutter` is not on PATH).
-- **Siblings:** `../watchy` (shared docs, tokens), `../watchy-web`, `../watchy-tv`. This session reads them (parity-checker) but never edits them.
+- **Siblings:** `../watchy` (shared docs, tokens), `../watchy-mobile` (phone runners and releases), `../watchy-web`, `../watchy-tv`. This session reads them (parity-checker) but never edits them.
 - **Design:** Figma file in `AGENTS.md` → Design. The theme and screens are being rebuilt: there are no design docs yet.
 
 ## Project settings

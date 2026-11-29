@@ -1,0 +1,93 @@
+# Keeps the phone install page at https://htv-watchy.github.io/watchy-app/ on the newest phone build.
+#
+# The phone apps are released from htv-watchy/watchy-mobile, but this URL stays: people have it
+# bookmarked, and iPhones on Watchy 2.6.0 or older install updates from its manifest.plist
+# (lib/updater.dart iosManifestUrl), so it must keep serving the latest IPA.
+# Each watchy-mobile release attaches Watchy-<v>-install-page.zip (index.html, manifest.plist,
+# Watchy.ipa, icons, version.txt) built for this URL. watchy-mobile publishes it as a prerelease,
+# waits until version.txt here shows the new version, then marks it latest, so phones never see an
+# update before this page can install it.
+#
+# Runs every 15 minutes and does nothing unless a newer build exists; Run workflow deploys now.
+# Needs Settings -> Pages -> Source "GitHub Actions" (already set for this repo).
+name: Phone install page
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Deploy even if the page already shows the newest version"
+        type: boolean
+        default: false
+  repository_dispatch:
+    types: [phone-release]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phone-install-page
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Newer phone build?
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCE: ${{ inputs.force || false }}
+        run: |
+          # Newest watchy-mobile release with an install page, prereleases included (that is how
+          # a new one waits for this page), drafts never.
+          tag=$(gh api "repos/htv-watchy/watchy-mobile/releases?per_page=20" --jq \
+            '[.[] | select(.draft | not) | select(any(.assets[]; .name | endswith("-install-page.zip")))][0].tag_name // ""')
+          if [ -z "$tag" ]; then echo "No watchy-mobile release with an install page yet."; exit 0; fi
+          live=$(curl -fsS "https://htv-watchy.github.io/watchy-app/version.txt?t=$(date +%s)" 2>/dev/null | tr -d '[:space:]' || true)
+          echo "Newest phone release: $tag · page shows: ${live:-nothing}"
+          if [ "$FORCE" != true ] && [ "v$live" = "$tag" ]; then exit 0; fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Page for ${{ needs.check.outputs.tag }}
+    needs: check
+    if: needs.check.outputs.tag != ''
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.check.outputs.tag }}
+        run: |
+          gh release download "$TAG" -R htv-watchy/watchy-mobile -p '*-install-page.zip' -D .
+          mkdir site && unzip -q ./*-install-page.zip -d site
+          test -f site/index.html && test -f site/manifest.plist && test -f site/Watchy.ipa && test -f site/version.txt
+          grep -q 'https://htv-watchy.github.io/watchy-app/Watchy.ipa' site/manifest.plist
+          ls -la site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  # deploy-pages runs in its own job: right after an upload in the same job it can miss the
+  # "github-pages" artifact (v2.5.0, v2.6.0).
+  deploy:
+    name: Deploy ${{ needs.check.outputs.tag }}
+    needs: [check, build]
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
