@@ -1,6 +1,33 @@
-# watchy-app
+# Watchy for Mac, Windows and Linux
 
-The Watchy Flutter app. Part of [Watchy](https://github.com/htv-watchy/watchy).
+Watch live NHL games on your computer. Pick a game, choose a broadcast, or browse what's on in a
+TV-style guide, in dark or light. Part of [Watchy](https://github.com/htv-watchy) · Docs:
+**[htv.zuxi.me](https://htv.zuxi.me)**
+
+<p align="center">
+  <img src="mac/test/goldens/home.png" alt="Watchy on a computer: Home with a live game and its broadcasts" width="720">
+</p>
+<p align="center">
+  <img src="mac/test/goldens/guide.png" alt="The TV-style guide" width="360">
+  <img src="mac/test/goldens/home_light.png" alt="Home in the light theme" width="360">
+</p>
+
+## Download
+
+Get the file for your computer from the **[latest release](https://github.com/htv-watchy/watchy-app/releases/latest)**,
+or from the [download page](https://htv.zuxi.me/downloads/), which picks it for you:
+
+| Computer | File |
+|---|---|
+| Mac | `Watchy-<version>-macos.dmg` |
+| Windows (64-bit) | `Watchy-<version>-windows-x64-setup.exe`, or the portable `.zip` |
+| Linux (x86-64) | `.AppImage`, or the `.deb`, `.rpm`, `.pkg.tar.zst` or `.tar.gz` package |
+
+Install steps for each system are in [Install the apps](https://htv.zuxi.me/watch/install/). The
+app updates itself after that. You sign in with a Watchy account; ask the person who gave you
+Watchy for one. For phones and tablets, see [watchy-mobile](https://github.com/htv-watchy/watchy-mobile).
+
+## How this repo is laid out
 
 The Flutter project is in [mac/](mac/README.md) (package `watchy_mac`): every screen, the
 player, sign-in and the updater, for desktop and phones alike, plus the macOS, Windows and
