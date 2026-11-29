@@ -160,7 +160,7 @@ class _ShellState extends State<Shell> {
   String? _error;
   Timer? _refresh, _tick, _updates;
   Update? _update;
-  bool _prompted = false, _resumeInstall = false;
+  bool _prompted = false, _resumeInstall = false, _tvChipHidden = false;
   AppLifecycleListener? _life;
   RemoteControl? _remote;
 
@@ -252,6 +252,16 @@ class _ShellState extends State<Shell> {
     if (tv == null || !mounted) return;
     if (fromPlayer) Navigator.of(context).pop();
     remote.watch(tv, c);
+    _openRemote();
+  }
+
+  /// Header button and TV chip: pick a TV, connect, then show the remote.
+  Future<void> _pickTv() async {
+    final remote = _remote;
+    if (remote == null) return;
+    final tv = await showWatchOnSheet(context, remote);
+    if (tv == null || !mounted) return;
+    remote.connect(tv);
     _openRemote();
   }
 
@@ -359,13 +369,29 @@ class _ShellState extends State<Shell> {
                 if (updaterSupported() && !settings) IconButton(tooltip: 'Refresh', onPressed: _load, icon: Icon(Ph.retry, color: c.dim, size: 24)),
                 if (_update != null)
                   IconButton(tooltip: 'Update to ${_update!.version}', onPressed: () => _install(_update!), icon: Icon(Ph.update, color: c.accent, size: 24)),
+                if (_remote != null && !settings) CastButton(remote: _remote!, onPressed: _pickTv),
               ]),
             ),
-          Expanded(child: body),
-          // While a TV is playing: what it shows, on Home.
-          if (_remote != null && _tab == 0) RemoteMiniBar(remote: _remote!, onOpen: _openRemote),
+          // A Watchy TV on this Wi-Fi: a dismissible chip on Home.
+          if (_remote != null && _tab == 0 && !_tvChipHidden) TvAvailableChip(remote: _remote!, onOpen: _pickTv, onDismiss: () => setState(() => _tvChipHidden = true)),
+          Expanded(
+            // Builder: the Scaffold's MediaQuery (bottom padding = the floating nav).
+            child: Builder(builder: (context) => Stack(children: [
+              Positioned.fill(child: body),
+              // While a TV is playing: what it shows, on Home, floating above the nav.
+              if (_remote != null && _tab == 0)
+                Positioned(
+                  left: 16,
+                  right: 16,
+                  bottom: MediaQuery.paddingOf(context).bottom + 8,
+                  child: ClipRRect(borderRadius: BorderRadius.circular(16), child: RemoteMiniBar(remote: _remote!, onOpen: _openRemote)),
+                ),
+            ])),
+          ),
         ]),
       ),
+      // Floating pill: content scrolls behind it (scroll views pad by MediaQuery's bottom padding).
+      extendBody: true,
       bottomNavigationBar: BottomNav(selected: _tab, onSelect: (i) => setState(() => _tab = i)),
     );
   }
