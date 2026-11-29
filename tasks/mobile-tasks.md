@@ -93,3 +93,11 @@ Note: iOS and Android only (desktop has no controller UI). One TV at a time; the
 | A12.1 | main agent | `mac/lib/remote_control.dart`, `mac/lib/remote_ui.dart`, `mac/lib/remote.dart`, `mac/lib/remote_link.dart`, `mac/lib/icons.dart` | done |
 | A12.2 | main agent | `mac/lib/main.dart`, `mac/lib/game_sheet.dart`, `mac/lib/home.dart`, `mac/lib/player.dart`, `mac/lib/player_controls.dart` | done |
 | A12.3 | main agent | `mac/test/remote_ui_test.dart`, `mac/test/remote_control_test.dart` | done |
+
+## A13 · Point the app at watchy.zuxi.me
+Status: review   Depends: watchy PR 14 (backend on both hosts); release waits for the Pi deploy (POO-71)   Session: cloud   Linear: POO-69
+Accept: per `../watchy/docs/pi-auth-service.md` → Moving to watchy.zuxi.me: default `AUTH_ORIGIN` `https://watchy.zuxi.me` (sign-in, handoff, Manage account, relay, TV approval); `/link` links from both watchy.zuxi.me and key.zuxi.me open the approve screen; iOS `webcredentials`/`applinks` and Android `/link` intent filters for both hosts; native passkey sign-in asks for watchy.zuxi.me and retries with `{"legacy":true}` when the OS finds none; `passkey_upgrade` from the native verify offers a one-tap "Update your passkey".
+| ID | Agent | Files | Status |
+| A13.1 | main agent | `mac/lib/auth.dart`, `mac/lib/signin.dart`, `mac/lib/setup.dart`, `mac/lib/approve.dart`, `mac/lib/settings.dart`, copy in `main.dart`/`remote_link.dart` | done |
+| A13.2 | main agent | `mac/ios/Runner/Runner.entitlements`, `mac/android/app/src/main/AndroidManifest.xml`, `docs/phone-signing.md`, `.github/workflows/app.yml` | done |
+| A13.3 | main agent | `mac/test/auth_test.dart`, `mac/test/approve_test.dart`, `mac/test/remote_test.dart`, `mac/test/signin_screens_test.dart` | done |
