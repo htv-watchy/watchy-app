@@ -5,11 +5,11 @@ TV-style guide, in dark or light. Part of [Watchy](https://github.com/htv-watchy
 **[htv.zuxi.me](https://htv.zuxi.me)**
 
 <p align="center">
-  <img src="app/test/goldens/home.png" alt="Watchy on a computer: Home with a live game and its broadcasts" width="720">
+  <img src="https://github.com/htv-watchy/watchy/raw/main/core/test/goldens/home.png" alt="Watchy on a computer: Home with a live game and its broadcasts" width="720">
 </p>
 <p align="center">
-  <img src="app/test/goldens/guide.png" alt="The TV-style guide" width="360">
-  <img src="app/test/goldens/home_light.png" alt="Home in the light theme" width="360">
+  <img src="https://github.com/htv-watchy/watchy/raw/main/core/test/goldens/guide.png" alt="The TV-style guide" width="360">
+  <img src="https://github.com/htv-watchy/watchy/raw/main/core/test/goldens/home_light.png" alt="Home in the light theme" width="360">
 </p>
 
 ## Download
@@ -29,27 +29,42 @@ Watchy for one. For phones and tablets, see [watchy-mobile](https://github.com/h
 
 ## How this repo is laid out
 
-The Flutter project is in [app/](app/README.md) (package `watchy_mac`): every screen, the
-player, sign-in and the updater, for desktop and phones alike, plus the macOS, Windows and
-Linux runners and installers.
+The Dart code (every screen, the player, sign-in and the updater) is the Flutter package
+`watchy_core` in **[watchy `core/`](https://github.com/htv-watchy/watchy/tree/main/core)**, shared
+with the phone app. A change to a screen or to app logic is a PR there; its CI builds this app and
+the phone app against it. This repo is the desktop app around it:
+
+| Path | What |
+|---|---|
+| `app/lib/main.dart` | Calls `watchy_core`'s `main()` |
+| `app/pubspec.yaml` / `pubspec.lock` | `watchy_core` as a git dependency (htv-watchy/watchy `core/`, `ref: main`); the lock pins the commit |
+| `app/defines.json` | Build defines: fonts and art under `packages/watchy_core/`. Every build passes `--dart-define-from-file=defines.json` |
+| `app/macos`, `app/windows`, `app/linux` | The desktop runners |
+| `app/packaging`, `app/build_dmg.sh` | Installers: DMG, Inno Setup, AppImage, deb/rpm/pacman |
+| `.github/workflows/app.yml` | PR builds and the desktop release |
+| `.github/workflows/install-page.yml` | Serves the phone install page |
 
 The phone and tablet app lives in **[watchy-mobile](https://github.com/htv-watchy/watchy-mobile)**:
-the Android and iOS runners, phone signing, the APK / Ad Hoc IPA / Play AAB builds and the phone
-release. It uses `app/` as a Flutter package, so a change to a screen is made here and reaches
-the phones with the next watchy-mobile release. Pull requests here also build the phone app
-against the branch (job `phone-check`).
+the Android and iOS runners, phone signing and the phone release.
 
 Releases:
 - Desktop: Actions tab, then **Desktop apps**, then Run workflow (`.github/workflows/app.yml`).
+  It builds the newest watchy main (`core/`) by default and names the core commit in the notes.
   Installed desktop apps update themselves from this repo's latest release.
 - Phones: from watchy-mobile. **Phone install page** (`.github/workflows/install-page.yml`) keeps
   https://htv-watchy.github.io/watchy-app/ on the newest phone build, and each desktop release
   carries a copy of the latest phone APK and IPA for phones on 2.6.0 or older, which still
   check this repo.
 
-`app/assets/public` is a symlink to `public/`, the shared team, provider and matchup art
-(also in watchy-web and watchy-tv). `tests/fixtures/` holds the sample playlist and guide
-used by `app/test`.
+To work against a local watchy checkout, create `app/pubspec_overrides.yaml` (gitignored) with the
+`flutter_web_auth_2_desktop_webview` override from `app/pubspec.yaml` plus:
+
+```yaml
+  watchy_core:
+    path: ../../watchy/core
+```
+
+The layout before the move (Nov 29, 2026) is on the branch `pre-core-move`.
 
 ## Design
 - Figma: [Watchy App](https://www.figma.com/design/cKEbDDUneo5Bfn8WY3g7x2/Watchy-App)

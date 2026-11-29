@@ -5,10 +5,14 @@
 #   Ubuntu/Debian: Watchy-<v>-linux-amd64.deb · Fedora: Watchy-<v>-linux-x86_64.rpm
 #   Arch: Watchy-<v>-linux-x86_64.pkg.tar.zst · any distro: Watchy-<v>-linux-x86_64.AppImage (+ .tar.gz)
 #   Every Linux package is installed and library-checked on Ubuntu 22.04/24.04, Fedora and Arch first.
-#   These names are a release contract with app/lib/updater.dart: never rename them.
+#   These names are a release contract with watchy core/lib/updater.dart: never rename them.
 #
-#   Pull requests: build everything (as version 0.0.0) to check nothing is broken, plus a debug
-#   build of the phone app (htv-watchy/watchy-mobile) against this branch's app/ package.
+#   The app's Dart code is watchy_core from htv-watchy/watchy (core/), a git dependency pinned by
+#   app/pubspec.lock. A release moves the pin to the newest watchy main first (unless "latest_core" is
+#   off) and names the core commit in its notes. Every build passes --dart-define-from-file=defines.json.
+#
+#   Pull requests: build everything (as version 0.0.0) at the pinned core to check nothing is broken.
+#   watchy's core.yml builds the phone app and this app against core/ changes.
 #   Actions tab -> "Desktop apps" -> Run workflow (version, e.g. 2.0.0): build and publish
 #   release v<version> with all installers attached. Installed desktop apps update themselves
 #   from the latest release.
@@ -34,6 +38,10 @@ on:
         description: "Release version (e.g. 2.0.0)"
         required: true
         default: "2.0.0"
+      latest_core:
+        description: "Build the newest watchy main, core/ (otherwise the commit in app/pubspec.lock)"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -47,12 +55,47 @@ env:
   VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || '0.0.0' }}
 
 jobs:
+  # Resolves the watchy core commit once, so all three platforms build the same one.
+  core:
+    name: Core commit
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.pin.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Pin
+        id: pin
+        working-directory: app
+        run: |
+          if [ "${{ github.event_name }}" = workflow_dispatch ] && [ "${{ inputs.latest_core }}" = true ]; then
+            flutter pub upgrade watchy_core
+          else
+            flutter pub get --enforce-lockfile
+          fi
+          sha=$(awk '/^  watchy_core:/{f=1} f && /resolved-ref:/{print $2; exit}' pubspec.lock | tr -d '"')
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Shared app: htv-watchy/watchy@$sha (core/)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: core-lock
+          path: app/pubspec.lock
+
   macos:
     name: macOS Apple Silicon + Intel (.dmg)
+    needs: core
     timeout-minutes: 60
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: core-lock
+          path: app
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -66,7 +109,8 @@ jobs:
           APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
-          flutter test
+          flutter pub get --enforce-lockfile
+          flutter test --dart-define-from-file=defines.json
           ./build_dmg.sh "$VERSION"
           # Apple Silicon must run natively, not through Rosetta.
           archs=$(lipo -archs build/macos/Build/Products/Release/Watchy.app/Contents/MacOS/Watchy)
@@ -80,6 +124,7 @@ jobs:
 
   windows:
     name: Windows 11 x64 (installer + zip)
+    needs: core
     timeout-minutes: 45
     runs-on: windows-latest
     defaults:
@@ -87,22 +132,23 @@ jobs:
         shell: pwsh
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: core-lock
+          path: app
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-      - name: Artwork
-        # app/assets/public is a symlink to public/, which Windows checkouts turn into a text file.
-        run: |
-          Remove-Item -Force app/assets/public
-          Copy-Item -Recurse public app/assets/public
       - name: Test
         working-directory: app
-        run: flutter test
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter test --dart-define-from-file=defines.json
       - name: Build
         working-directory: app
         run: |
-          flutter build windows --release --build-name="$env:VERSION" --dart-define=APP_VERSION="$env:VERSION"
+          flutter build windows --release --build-name="$env:VERSION" --dart-define-from-file=defines.json --dart-define=APP_VERSION="$env:VERSION"
           New-Item -ItemType Directory -Force dist | Out-Null
           Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath "dist/Watchy-$env:VERSION-windows-x64-portable.zip"
       - name: Launch check
@@ -177,12 +223,17 @@ jobs:
 
   linux:
     name: Linux (deb, rpm, pacman, AppImage)
+    needs: core
     timeout-minutes: 45
     # Built on the oldest supported Ubuntu so the AppImage runs on newer distros too
     # (Ubuntu 22.04+, Debian 12+, Fedora, Arch, ...).
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: core-lock
+          path: app
       - name: Packages
         run: |
           sudo apt-get update -q
@@ -203,8 +254,9 @@ jobs:
       - name: Build
         working-directory: app
         run: |
-          flutter test
-          flutter build linux --release --build-name="$VERSION" --dart-define=APP_VERSION="$VERSION"
+          flutter pub get --enforce-lockfile
+          flutter test --dart-define-from-file=defines.json
+          flutter build linux --release --build-name="$VERSION" --dart-define-from-file=defines.json --dart-define=APP_VERSION="$VERSION"
           packaging/build_appimage.sh "$VERSION"
           packaging/build_linux_packages.sh "$VERSION"
           mkdir -p ../dist && cp dist/* ../dist/
@@ -258,42 +310,11 @@ jobs:
           if [ -n "$missing" ]; then echo "::error::missing libraries"; echo "$missing"; exit 1; fi
           echo "All libraries resolve on ${{ matrix.image }}."
 
-  # The phone app (htv-watchy/watchy-mobile) uses app/ as its package: build it against this
-  # branch so a change here can't break the phones unnoticed. Debug APK only, never released.
-  phone-check:
-    name: Phone app builds with this branch
-    timeout-minutes: 45
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          path: app
-      - uses: actions/checkout@v4
-        with:
-          repository: htv-watchy/watchy-mobile
-          path: mobile
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-      - name: Build watchy-mobile against this app/
-        working-directory: mobile
-        run: |
-          if [ ! -f pubspec.yaml ]; then echo "::notice::watchy-mobile has no Flutter app on main yet: nothing to check."; exit 0; fi
-          printf 'dependency_overrides:\n  watchy_mac:\n    path: ../app/app\n' > pubspec_overrides.yaml
-          flutter pub get
-          flutter test --dart-define-from-file=defines.json
-          flutter build apk --debug --dart-define-from-file=defines.json --dart-define=APP_VERSION="$VERSION"
-
   release:
     name: Publish release
     timeout-minutes: 15
     if: github.event_name == 'workflow_dispatch'
-    needs: [macos, windows, linux, linux-packages]
+    needs: [core, macos, windows, linux, linux-packages]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -318,6 +339,7 @@ jobs:
       - name: Create release v${{ env.VERSION }}
         env:
           GH_TOKEN: ${{ github.token }}
+          CORE_SHA: ${{ needs.core.outputs.sha }}
         run: |
           ls -la dist
           {
@@ -339,5 +361,7 @@ jobs:
             if [ -n "${PHONE_TAG:-}" ]; then
               echo "This release also carries the phone apps from watchy-mobile $PHONE_TAG for phones on Watchy 2.6.0 or older."
             fi
+            echo
+            echo "Built from [htv-watchy/watchy@${CORE_SHA:0:7}](https://github.com/htv-watchy/watchy/commit/$CORE_SHA) (core/)."
           } > notes.md
           gh release create "v$VERSION" dist/* --target "$GITHUB_SHA" --title "Watchy $VERSION" --notes-file notes.md

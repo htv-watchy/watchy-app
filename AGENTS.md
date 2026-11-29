@@ -4,9 +4,9 @@
 - Figma file: [Watchy App](https://www.figma.com/design/cKEbDDUneo5Bfn8WY3g7x2/Watchy-App)
 - Shared Figma file (palette and shared tokens): [Watchy](https://www.figma.com/design/p5OUFkxEnG3T8aSXC7Gpf9/Watchy), in the main watchy repo
 - Figma file key: `cKEbDDUneo5Bfn8WY3g7x2`; working page node: `<node-id>` (fill in once the working page exists)
-- Palette source: class `C` in `app/lib/ui.dart`
-- Theme file: `watchyTheme()`, `titleFont`/`bodyFont` and the `WatchyType` type roles (`context.type.<role>`) in `app/lib/ui.dart`; icons `Ph.<concept>` in `app/lib/icons.dart`
-- Code Connect targets: widgets in `app/lib/ui.dart` and private row widgets in `home.dart` / `guide.dart`
+- Palette source and theme: `../watchy/core/lib/ui.dart` (the Dart code moved to watchy `core/` on Nov 29)
+- Theme file: `watchyTheme()`, `titleFont`/`bodyFont` and `WatchyType` in `../watchy/core/lib/ui.dart`; icons `Ph.<concept>` in `../watchy/core/lib/icons.dart`
+- Code Connect targets: widgets in watchy `core/lib/ui.dart` and private row widgets in `home.dart` / `guide.dart`
 - Figma fields: research → ui-researcher · frames/prototype → canvas-designer · layout → ui-layout-engineer · type → type-designer · color → color-designer · a11y notes → a11y-designer · review notes → design-reviewer · Code Connect → app-bridge
 
 ## Integrations
@@ -23,19 +23,19 @@ Stack rules live in `.claude/LAYERS.md`; add overrides here in the same table fo
 - Levels, doubles and commands: `.claude/LAYERS.md` → QA
 
 ## Commands (run from `app/`; use `~/fvm/versions/stable/bin/flutter` if `flutter` is not on PATH)
-- Analyze: `flutter analyze`
+Every build, run and test passes `--dart-define-from-file=defines.json`. App code and its tests are in `../watchy/core`.
+- Analyze: `flutter analyze --no-fatal-infos`
 - Format: `dart format <files>`
-- Test: `flutter test` (narrow: `flutter test test/<file>_test.dart --reporter expanded`)
-- Goldens: `flutter test --run-skipped --update-goldens test/screens_test.dart`
-- Run: `flutter run -d macos [--dart-define=AUTH_URL=...]`
-- Build: `flutter build macos|windows|linux --release --build-name=<v> --dart-define=APP_VERSION=<v>`; `./build_dmg.sh <v>`; `packaging/build_appimage.sh <v>`
+- Test: `flutter test --dart-define-from-file=defines.json` (bundle check only)
+- Run: `flutter run -d macos --dart-define-from-file=defines.json [--dart-define=AUTH_URL=...]`
+- Build: `flutter build macos|windows|linux --release --build-name=<v> --dart-define-from-file=defines.json --dart-define=APP_VERSION=<v>`; `./build_dmg.sh <v>`; `packaging/build_appimage.sh <v>`
 - There is no codegen (no build_runner).
 
 ## Project conventions
-- Map of files, patterns and platforms: `docs/app-map.md`.
+- Map of files, patterns and platforms: `../watchy/core/docs/app-map.md`. Dart conventions live in watchy `AGENTS.md` → core/.
 - Flat `app/lib/`; `StatefulWidget` + `setState`; `Api` passed by constructor; `Navigator.push` only for the player.
 - Keyboard focus nav via `Pressable` (FocusableActionDetector); player keys via `Focus.onKeyEvent`.
-- Terse style: type roles via `context.type` (no inline font sizes), Dart 3 records/patterns, relative imports in `lib/`, `package:watchy_mac/` in tests.
+- Terse style: type roles via `context.type` (no inline font sizes), Dart 3 records/patterns, imports `package:watchy_core/` from the shell.
 
 ## Hard rules
 - Never build a stream key into the app; never log the secret (`channelKey()`, `<url>`).
