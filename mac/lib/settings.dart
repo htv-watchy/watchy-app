@@ -179,7 +179,9 @@ class SettingsView extends StatefulWidget {
   final VoidCallback onSignOut;
   /// The account's synced profile and preferences; null keeps the favourite team on this device only.
   final AccountSync? account;
-  const SettingsView({super.key, required this.prefs, required this.username, required this.onSignOut, this.account});
+  /// Reads the Shorebird patch state; tests pass a fake.
+  final Future<CodePushState> Function()? codePush;
+  const SettingsView({super.key, required this.prefs, required this.username, required this.onSignOut, this.account, this.codePush});
   @override
   State<SettingsView> createState() => _SettingsViewState();
 }
@@ -190,7 +192,7 @@ class _SettingsViewState extends State<SettingsView> {
   @override
   void initState() {
     super.initState();
-    readCodePush().then((s) {
+    (widget.codePush ?? readCodePush)().then((s) {
       if (mounted) setState(() => _codePush = s);
     });
   }
