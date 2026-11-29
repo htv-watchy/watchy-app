@@ -4,12 +4,14 @@ import 'package:url_launcher/url_launcher.dart';
 import 'account.dart';
 import 'assets.dart';
 import 'auth.dart' show authOrigin;
+import 'code_push.dart';
 import 'desktop.dart';
 import 'icons.dart';
 import 'nav.dart';
 import 'profile_ui.dart';
 import 'streams.dart';
 import 'ui.dart';
+import 'updater.dart' show appVersion;
 
 /// watchy.zuxi.me/account: passkeys, password and signed-in devices.
 String get accountUrl => '$authOrigin/account';
@@ -183,6 +185,16 @@ class SettingsView extends StatefulWidget {
 }
 
 class _SettingsViewState extends State<SettingsView> {
+  CodePushState _codePush = CodePushState.none;
+
+  @override
+  void initState() {
+    super.initState();
+    readCodePush().then((s) {
+      if (mounted) setState(() => _codePush = s);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.c, t = context.type, prefs = widget.prefs;
@@ -240,6 +252,17 @@ class _SettingsViewState extends State<SettingsView> {
               const SizedBox(height: 20),
               label('Time format'),
               _TimeFormat(account: widget.account!, onChanged: () { if (mounted) setState(() {}); }),
+            ],
+            const SizedBox(height: 28),
+            overline('APP'),
+            label(versionLabel(appVersion, _codePush.patch)),
+            if (_codePush.restartToUpdate) ...[
+              Row(children: [
+                Icon(Ph.update, size: 20, color: c.accent),
+                const SizedBox(width: 8),
+                Text('Restart to update', style: t.labelL.copyWith(color: c.text)),
+              ]),
+              hint('An update is downloaded. Close Watchy and open it again to use it.'),
             ],
             const SizedBox(height: 28),
             overline('ACCOUNT'),
