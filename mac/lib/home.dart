@@ -190,6 +190,7 @@ class _HeroCard extends StatelessWidget {
           Row(children: [LiveBadge(g.live), const SizedBox(width: 8), Flexible(child: Text(status, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.bodyS.copyWith(color: c.dim)))]),
           const SizedBox(height: 8),
           Text(gameName(g), maxLines: 2, overflow: TextOverflow.ellipsis, style: t.title1.copyWith(color: c.text)),
+          if (g.preview != null) Padding(padding: const EdgeInsets.only(top: 8), child: PreviewText(g.preview!, maxLines: 2, style: t.bodyS.copyWith(color: c.text))),
           const SizedBox(height: 8),
           Text('${broadcastCount(names.length)}: ${names.join(', ')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: t.body.copyWith(color: c.dim)),
           const SizedBox(height: 16),

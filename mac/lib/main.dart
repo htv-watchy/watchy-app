@@ -156,6 +156,7 @@ class _ShellState extends State<Shell> {
   int _tab = 0;
   List<Channel>? _channels;
   List<Programme> _guide = const [];
+  List<Preview> _previews = const [];
   String? _error;
   Timer? _refresh, _tick, _updates;
   Update? _update;
@@ -217,11 +218,14 @@ class _ShellState extends State<Shell> {
 
   Future<void> _load() async {
     try {
+      // Game descriptions refresh with the guide; a failed call shows none (never throws).
+      final pv = widget.api.previews();
       final ch = await widget.api.channels();
       List<Programme>? g;
       try { g = await widget.api.guide(); } catch (_) {}
+      final previews = await pv;
       if (!mounted) return;
-      setState(() { _channels = ch; _guide = g ?? _guide; _error = null; });
+      setState(() { _channels = ch; _guide = g ?? _guide; _previews = previews; _error = null; });
     } on AuthException catch (e) {
       if (mounted) widget.onSignOut(e.message);
     } on ApiException catch (e) {
@@ -231,7 +235,7 @@ class _ShellState extends State<Shell> {
   }
 
   void _play(Channel c) {
-    final games = buildGames(_channels ?? const [], _guide);
+    final games = buildGames(_channels ?? const [], _guide, null, _previews);
     final queue = [for (final g in games) ...g.feeds];
     Navigator.of(context).push(PageRouteBuilder(
       pageBuilder: (_, __, ___) => PlayerScreen(api: widget.api, onSignOut: widget.onSignOut, queue: queue, index: queue.indexWhere((x) => x.id == c.id).clamp(0, queue.length - 1), onCast: _remote == null ? null : (c) => _watchOn(c, fromPlayer: true)),
@@ -256,7 +260,7 @@ class _ShellState extends State<Shell> {
   @override
   Widget build(BuildContext context) {
     final c = context.c;
-    final live = (_channels == null) ? null : buildGames(_channels!, _guide);
+    final live = (_channels == null) ? null : buildGames(_channels!, _guide, null, _previews);
     _remote?.games = live ?? const [];
     final form = FormFactor.of(context);
     // A desktop window at 1100 px or narrower gets the tablet layout: it keeps the Ctrl shortcuts,
