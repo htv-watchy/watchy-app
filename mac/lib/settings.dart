@@ -254,17 +254,6 @@ class _SettingsViewState extends State<SettingsView> {
               _TimeFormat(account: widget.account!, onChanged: () { if (mounted) setState(() {}); }),
             ],
             const SizedBox(height: 28),
-            overline('APP'),
-            label(versionLabel(appVersion, _codePush.patch)),
-            if (_codePush.restartToUpdate) ...[
-              Row(children: [
-                Icon(Ph.update, size: 20, color: c.accent),
-                const SizedBox(width: 8),
-                Text('Restart to update', style: t.labelL.copyWith(color: c.text)),
-              ]),
-              hint('An update is downloaded. Close Watchy and open it again to use it.'),
-            ],
-            const SizedBox(height: 28),
             overline('ACCOUNT'),
             if (widget.account != null)
               AccountSummary(account: widget.account!, username: widget.username)
@@ -288,6 +277,17 @@ class _SettingsViewState extends State<SettingsView> {
                 label: const Text('Sign out'),
               ),
             ),
+            const SizedBox(height: 28),
+            overline('APP'),
+            label(versionLabel(appVersion, _codePush.patch)),
+            if (_codePush.restartToUpdate) ...[
+              Row(children: [
+                Icon(Ph.update, size: 20, color: c.accent),
+                const SizedBox(width: 8),
+                Text('Restart to update', style: t.labelL.copyWith(color: c.text)),
+              ]),
+              hint('An update is downloaded. Close Watchy and open it again to use it.'),
+            ],
           ],
         ),
       ),
