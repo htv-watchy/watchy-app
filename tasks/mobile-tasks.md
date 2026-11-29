@@ -84,3 +84,12 @@ Accept: sideloaded Android and iOS builds check the latest release on every laun
 | ID | Agent | Files | Status |
 | A11.1 | main agent | `mac/lib/updater.dart`, `mac/lib/main.dart`, `mac/android/app/src/main/AndroidManifest.xml`, `mac/android/app/src/main/kotlin/tech/fenna/watchy/MainActivity.kt`, `mac/android/app/src/main/res/xml/update_paths.xml`, `.github/workflows/app.yml` | done |
 | A11.2 | main agent | `mac/test/updater_test.dart` | done |
+
+## A12 · Phone remote control screens
+Status: review   Depends: POO-63 (PR 22); relay on key.zuxi.me; watchy-tv 2.1.0 receivers   Session: cloud-5   Linear: POO-64
+Accept: per `../watchy/docs/remote-control.md` → Controller UI: "Watch on…" in the game sheet (per broadcast) and the touch player lists this account's TVs with On Wi-Fi / Via internet / Offline, picking one sends `open` and shows the remote screen; remote screen shows the TV's title and feed, playing or paused, play/pause, stop, volume slider and mute (hidden when `can_volume` is false), the path badge and Change broadcast for the same game; a mini bar on Home while the TV is on its player; `RemoteHub.networkChanged()` on app resume; the direct `auth` sends an optional `name`.
+Note: iOS and Android only (desktop has no controller UI). One TV at a time; the mini bar shows for the TV picked in this app session (the app doesn't poll every TV at launch). No Figma frames exist for these screens: built from the Ice palette and the phone components (Broadcast row, type roles, Phosphor `screencast`, `television-simple`, `speaker-high`, `speaker-x`).
+| ID | Agent | Files | Status |
+| A12.1 | main agent | `mac/lib/remote_control.dart`, `mac/lib/remote_ui.dart`, `mac/lib/remote.dart`, `mac/lib/remote_link.dart`, `mac/lib/icons.dart` | done |
+| A12.2 | main agent | `mac/lib/main.dart`, `mac/lib/game_sheet.dart`, `mac/lib/home.dart`, `mac/lib/player.dart`, `mac/lib/player_controls.dart` | done |
+| A12.3 | main agent | `mac/test/remote_ui_test.dart`, `mac/test/remote_control_test.dart` | done |
