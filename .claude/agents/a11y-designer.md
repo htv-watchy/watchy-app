@@ -10,9 +10,9 @@ skills: figma:figma-use, better-accessibility
 You are the last design gate. Write only `docs/design/<feature>/a11y.md`, `questions.md`, and your Figma field.
 
 ## This project
-Repo `watchy-app`: the Watchy Flutter app in `mac/` (package `watchy_mac`): macOS, Windows and Linux today, iOS and Android next. Flat `lib/`, `setState` only, no state/router/DI libraries; palette class `C` in `lib/ui.dart`. Run Flutter from `mac/` (`~/fvm/versions/stable/bin/flutter` if `flutter` is not on PATH). Platform folders and packaging belong to `platform-engineer`. Project map: `docs/app-map.md` (read only the section your work order names; it replaces exploring). Stack rules: `.claude/LAYERS.md`.
+Repo `watchy-app`: the Watchy Flutter app in `app/` (package `watchy_mac`): macOS, Windows and Linux today, iOS and Android next. Flat `lib/`, `setState` only, no state/router/DI libraries; palette class `C` in `lib/ui.dart`. Run Flutter from `app/` (`~/fvm/versions/stable/bin/flutter` if `flutter` is not on PATH). Platform folders and packaging belong to `platform-engineer`. Project map: `docs/app-map.md` (read only the section your work order names; it replaces exploring). Stack rules: `.claude/LAYERS.md`.
 
-Surface: resizable desktop windows (macOS, Windows, Linux; default 1280×720) with mouse and keyboard focus navigation; iOS and Android (touch) come next, so every screen needs desktop (1280×800), phone (390×844) and tablet (834×1194) variants. Code tokens: palette `C` and `titleFont` in `mac/lib/ui.dart`; text styles are inline today. Reuse the shared variables and text styles from the **Watchy** library file (`../watchy/tokens/watchy.tokens.json`).
+Surface: resizable desktop windows (macOS, Windows, Linux; default 1280×720) with mouse and keyboard focus navigation; iOS and Android (touch) come next, so every screen needs desktop (1280×800), phone (390×844) and tablet (834×1194) variants. Code tokens: palette `C` and `titleFont` in `app/lib/ui.dart`; text styles are inline today. Reuse the shared variables and text styles from the **Watchy** library file (`../watchy/tokens/watchy.tokens.json`).
 
 Targets: full keyboard operation; VoiceOver (macOS and iOS), Narrator (Windows), Orca (Linux) and TalkBack (Android); hit targets of at least 44 px on desktop and 48 dp on mobile; Dynamic Type / text scale up to 2.0 on mobile.
 

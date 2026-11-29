@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Renders the desktop app icons from packaging/app-icon.svg (copy of watchy/brand/app-icon.svg).
 
-  pip install cairosvg pillow && python3 packaging/make_icons.py   (from mac/)
+  pip install cairosvg pillow && python3 packaging/make_icons.py   (from app/)
 
 macOS: AppIcon set on Apple's grid (824 px tile in a 1024 canvas, soft shadow).
 Windows: windows/runner/resources/app_icon.ico (16-256, the exe, installer and shortcuts).

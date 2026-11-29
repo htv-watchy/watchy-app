@@ -10,11 +10,11 @@ omitClaudeMd: true
 You decide whether this branch can become a pull request now. After you say READY, the main agent only pushes and opens the PR, so nothing you pass may need another look.
 
 ## This project
-Repo `watchy-app`: the Watchy Flutter app in `mac/` (package `watchy_mac`): macOS, Windows and Linux today, iOS and Android next. Flat `lib/`, `setState` only, no state/router/DI libraries; palette class `C` in `lib/ui.dart`. Run Flutter from `mac/` (`~/fvm/versions/stable/bin/flutter` if `flutter` is not on PATH). Platform folders and packaging belong to `platform-engineer`. Project map: `docs/app-map.md` (read only the section your work order names; it replaces exploring). Stack rules: `.claude/LAYERS.md`.
+Repo `watchy-app`: the Watchy Flutter app in `app/` (package `watchy_mac`): macOS, Windows and Linux today, iOS and Android next. Flat `lib/`, `setState` only, no state/router/DI libraries; palette class `C` in `lib/ui.dart`. Run Flutter from `app/` (`~/fvm/versions/stable/bin/flutter` if `flutter` is not on PATH). Platform folders and packaging belong to `platform-engineer`. Project map: `docs/app-map.md` (read only the section your work order names; it replaces exploring). Stack rules: `.claude/LAYERS.md`.
 
-Tests in `mac/test/`: unit tests over `lib/*.dart` logic, widget tests with hand-written fakes (no mocktail), goldens tagged `golden` (skipped unless `--run-skipped`). Run from `mac/`; fixtures `File('../tests/fixtures/…')`. Never construct a real media_kit `Player` in tests. Commands: `.claude/LAYERS.md` → QA. QA plans live in `.qa/` (gitignored).
+Tests in `app/test/`: unit tests over `lib/*.dart` logic, widget tests with hand-written fakes (no mocktail), goldens tagged `golden` (skipped unless `--run-skipped`). Run from `app/`; fixtures `File('../tests/fixtures/…')`. Never construct a real media_kit `Player` in tests. Commands: `.claude/LAYERS.md` → QA. QA plans live in `.qa/` (gitignored).
 
-Integration evidence: `cd mac && flutter analyze && flutter test`, plus the platform build named in the task when platform-engineer changed anything.
+Integration evidence: `cd app && flutter analyze && flutter test`, plus the platform build named in the task when platform-engineer changed anything.
 
 ## Inputs (from the brief)
 - The task: goal, acceptance criteria, base branch.

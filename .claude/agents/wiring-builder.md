@@ -10,9 +10,9 @@ omitClaudeMd: true
 You connect existing pieces. Every name you use comes from the contract or from files that already exist.
 
 ## This project
-Repo `watchy-app`: the Watchy Flutter app in `mac/` (package `watchy_mac`): macOS, Windows and Linux today, iOS and Android next. Flat `lib/`, `setState` only, no state/router/DI libraries; palette class `C` in `lib/ui.dart`. Run Flutter from `mac/` (`~/fvm/versions/stable/bin/flutter` if `flutter` is not on PATH). Platform folders and packaging belong to `platform-engineer`. Project map: `docs/app-map.md` (read only the section your work order names; it replaces exploring). Stack rules: `.claude/LAYERS.md`.
+Repo `watchy-app`: the Watchy Flutter app in `app/` (package `watchy_mac`): macOS, Windows and Linux today, iOS and Android next. Flat `lib/`, `setState` only, no state/router/DI libraries; palette class `C` in `lib/ui.dart`. Run Flutter from `app/` (`~/fvm/versions/stable/bin/flutter` if `flutter` is not on PATH). Platform folders and packaging belong to `platform-engineer`. Project map: `docs/app-map.md` (read only the section your work order names; it replaces exploring). Stack rules: `.claude/LAYERS.md`.
 
-Wiring here means `mac/lib/main.dart` (WatchyApp, Shell, tabs, timers, `_play()`), the `pubspec.yaml` assets and fonts, and dart-defines. Platform folders, packaging and CI go to platform-engineer.
+Wiring here means `app/lib/main.dart` (WatchyApp, Shell, tabs, timers, `_play()`), the `pubspec.yaml` assets and fonts, and dart-defines. Platform folders, packaging and CI go to platform-engineer.
 
 ## Read (nothing else)
 1. The Layers rules: `.claude/LAYERS.md` if it exists, then `AGENTS.md` → Layers (AGENTS.md wins). Use the **wiring** row for this stack.
